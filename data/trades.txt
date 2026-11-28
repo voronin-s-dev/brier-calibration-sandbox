@@ -9127,3 +9127,7 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-11-28 21:10:12 UTC] [CYCLE #3521 SUMMARY] Scanned=757 | PassedFilter=50 | Evaluated=13 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.82 | Equity=$24.62 (DD=37.34%)
 [2026-11-28 21:19:14 UTC] [CYCLE #3522 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=12 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.82 | Equity=$24.62 (DD=37.34%)
 [2026-11-28 21:19:26 UTC] [CYCLE #3523 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=12 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.82 | Equity=$24.63 (DD=37.31%)
+[EXIT] #243 | Will Real Madrid CF vs. Deportivo Alavés end in a draw? (NO)
+  Shares: 1.09 | Entry VWAP: 0.9200 -> Exit Bid VWAP: 0.6700
+  Proceeds: $0.73 | Realized PnL: $-0.27 USDC | Reason: STOP-LOSS TRIGGERED: Price dropped to $0.670 (-27.2% from entry $0.920, P_est=96.5%)
+[2026-11-28 21:28:30 UTC] [CYCLE #3524 SUMMARY] Scanned=791 | PassedFilter=50 | Evaluated=13 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$24.54 | Equity=$24.54 (DD=37.53%)
