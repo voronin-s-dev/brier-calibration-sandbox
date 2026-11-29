@@ -9278,3 +9278,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
   Shares: 2.51 | Entry VWAP: 0.7800 -> Exit Bid VWAP: 0.9100
   Proceeds: $2.29 | Realized PnL: $+0.33 USDC | Reason: TAKE-PROFIT TRIGGERED: Net return +16.7% >= +12% (Bid VWAP: 0.9100 vs Entry: 0.7800)
 [2026-11-29 18:40:04 UTC] [CYCLE #3659 SUMMARY] Scanned=774 | PassedFilter=50 | Evaluated=15 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$24.87 | Equity=$24.87 (DD=36.70%)
+[2026-11-29 18:49:07 UTC] [CYCLE #3660 SUMMARY] Scanned=753 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.87 | Equity=$24.87 (DD=36.70%)
