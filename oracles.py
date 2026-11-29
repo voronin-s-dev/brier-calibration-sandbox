@@ -16,7 +16,7 @@ import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -197,6 +197,9 @@ class CryptoOracle:
                 "month_low": min(month_lows) if month_lows else min(lows),
                 "high_24h": max(highs[-24:]),
                 "low_24h": min(lows[-24:]),
+                "et_midnight_ms": et_midnight_ms,
+                "month_start_ms": month_start_ms,
+                "klines": [(int(k[0]), float(k[2]), float(k[3])) for k in klines],
             }
             self._cache[symbol] = stats
             return stats
@@ -243,6 +246,20 @@ class CryptoOracle:
         is_month_event = any(m in q_lower for m in ["in october", "in november", "in december", "in january", "in february", "in march", "in april", "in may", "in june", "in july", "in august", "in september", "month"])
         ref_low = stats.get("month_low", stats["today_low"]) if is_month_event else stats["today_low"]
         ref_high = stats.get("month_high", stats["today_high"]) if is_month_event else stats["today_high"]
+
+        # Respect market creation timestamp so pre-creation price action never triggers false touches
+        created_raw = (market.raw or {}).get("createdAt") or (market.raw or {}).get("startDate")
+        if created_raw and stats.get("klines"):
+            try:
+                created_dt = datetime.fromisoformat(str(created_raw).replace("Z", "+00:00"))
+                created_ms = int(created_dt.timestamp() * 1000)
+                base_ms = stats.get("month_start_ms", 0) if is_month_event else stats.get("et_midnight_ms", 0)
+                since_ms = max(base_ms, created_ms)
+                post_candles = [c for c in stats["klines"] if c[0] >= since_ms]
+                ref_high = max((c[1] for c in post_candles), default=s0)
+                ref_low = min((c[2] for c in post_candles), default=s0)
+            except Exception:
+                pass
 
         # Case 1: "dip to $X"
         if "dip to" in q_lower or "fall to" in q_lower or "drop to" in q_lower:
@@ -364,6 +381,7 @@ class WeatherOracle:
         "warsaw": (52.1657, 20.9671, "Europe/Warsaw", "celsius", "METAR EPWA (Warsaw Chopin Airport)"),
         "madrid": (40.4719, -3.5626, "Europe/Madrid", "celsius", "METAR LEMD (Madrid-Barajas)"),
         "helsinki": (60.3172, 24.9633, "Europe/Helsinki", "celsius", "METAR EFHK (Helsinki-Vantaa Airport)"),
+        "qingdao": (36.3619, 120.0883, "Asia/Shanghai", "celsius", "METAR ZSQD (Qingdao Jiaodong)"),
     }
 
     MONTHS = {
@@ -1055,16 +1073,30 @@ class SportsOddsOracle:
         now = time.time()
         if self._espn_cache[1] and (now - self._espn_cache[0]) < self.cache_ttl_sec:
             return self._espn_cache[1]
+        now_utc = datetime.now(timezone.utc)
+        d_today = now_utc.strftime("%Y%m%d")
+        d_tomorrow = (now_utc + timedelta(days=1)).strftime("%Y%m%d")
         games: List[Dict[str, Any]] = []
+        seen_keys = set()
         for league, url in self.ESPN_ENDPOINTS:
-            try:
-                data = fetch_standard_url(url, timeout=6.0, as_json=True)
-                for ev in (data or {}).get("events", []):
-                    parsed = self._parse_espn_event(league, ev)
-                    if parsed is not None:
-                        games.append(parsed)
-            except Exception:
-                continue
+            # Weekly football slates use the default scoreboard; daily/soccer leagues need explicit UTC dates
+            # because ESPN's default endpoint lags on yesterday's finished slate during morning UTC hours.
+            urls = [url] if league in ("nfl", "ncaaf") else [f"{url}?dates={d_today}", f"{url}?dates={d_tomorrow}"]
+            for target_url in urls:
+                try:
+                    data = fetch_standard_url(target_url, timeout=6.0, as_json=True)
+                    for ev in (data or {}).get("events", []):
+                        parsed = self._parse_espn_event(league, ev)
+                        if parsed is not None:
+                            dedup_key = (
+                                league,
+                                str(ev.get("id") or f"{parsed['date_iso']}:{parsed['home_aliases'][0]}"),
+                            )
+                            if dedup_key not in seen_keys:
+                                seen_keys.add(dedup_key)
+                                games.append(parsed)
+                except Exception:
+                    continue
         self._espn_cache = (now, games)
         return games
 

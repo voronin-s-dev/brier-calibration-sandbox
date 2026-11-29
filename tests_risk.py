@@ -2009,6 +2009,107 @@ class TestRiskManagementV2(unittest.TestCase):
                 self.assertEqual(mock_fetch.call_count, 1)
                 self.assertEqual(len(games2), 1)
 
+    def test_weather_oracle_qingdao_station(self):
+        """Verify Qingdao (ZSQD) airport station is present in WeatherOracle.STATIONS."""
+        from oracles import WeatherOracle
+        wo = WeatherOracle()
+        self.assertIn("qingdao", wo.STATIONS)
+        self.assertEqual(wo.STATIONS["qingdao"][3], "celsius")
+        self.assertIn("ZSQD", wo.STATIONS["qingdao"][4])
+
+    def test_crypto_oracle_ignores_pre_creation_highs(self):
+        """Verify CryptoOracle does not treat pre-createdAt highs as already reached on monthly markets."""
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        from oracles import CryptoOracle
+        from polymarket_api import MarketInfo
+
+        oracle = CryptoOracle()
+        nov_05_ms = int(datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+        nov_25_ms = int(datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+        fake_stats = {
+            "symbol": "BTCUSDT",
+            "source": "Binance",
+            "current_price": 58750.0,
+            "hourly_vol": 0.006,
+            "annual_vol": 0.55,
+            "today_high": 59500.0,
+            "today_low": 58200.0,
+            "month_high": 81000.0,
+            "month_low": 55000.0,
+            "high_24h": 59500.0,
+            "low_24h": 58200.0,
+            "et_midnight_ms": nov_25_ms,
+            "month_start_ms": int(datetime(2026, 11, 1, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
+            "klines": [
+                (nov_05_ms, 81000.0, 78000.0),   # Pre-creation spike
+                (nov_25_ms, 59500.0, 58200.0),   # Post-creation candle
+            ],
+        }
+        mkt = MarketInfo(
+            id="m_btc_nov",
+            question="Will Bitcoin reach $62,500 in November?",
+            slug="will-bitcoin-reach-62500-in-november",
+            description="Price action before this market's creation will not be considered.",
+            resolution_source="Binance",
+            has_official_source=True,
+            end_date_iso="2026-12-01T05:00:00Z",
+            hours_to_close=40.0,
+            liquidity_usd=50000.0,
+            volume_24h_usd=10000.0,
+            outcomes=["Yes", "No"],
+            gamma_prices=[0.085, 0.915],
+            clob_token_ids=["tok_y", "tok_n"],
+            order_min_size=5.0,
+            tick_size=0.01,
+            category="Crypto",
+            raw={"createdAt": "2026-11-23T17:17:00Z"},
+        )
+        with patch.object(oracle, "_get_symbol_stats", return_value=fake_stats):
+            res = oracle.evaluate(mkt)
+        self.assertIsNotNone(res)
+        self.assertLess(res.p_yes, 0.50)
+        self.assertNotIn("already reached", res.rationale)
+
+    def test_sports_odds_oracle_fetches_espn_today_tomorrow_dates(self):
+        """Verify daily ESPN endpoints query explicit today/tomorrow UTC dates and deduplicate events."""
+        from unittest.mock import patch
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        nba_event = {
+            "id": "evt_nba_1",
+            "date": "2026-11-29T20:30Z",
+            "competitions": [{
+                "status": {"type": {"state": "pre"}},
+                "odds": [{
+                    "provider": {"displayName": "DraftKings"},
+                    "moneyline": {
+                        "home": {"close": {"odds": "-150"}},
+                        "away": {"close": {"odds": "+130"}},
+                    },
+                    "homeTeamOdds": {"team": {"displayName": "Cleveland Cavaliers", "abbreviation": "CLE"}},
+                    "awayTeamOdds": {"team": {"displayName": "Miami Heat", "abbreviation": "MIA"}},
+                }],
+            }],
+        }
+        called_urls = []
+
+        def fake_fetch(url, timeout=6.0, as_json=True):
+            called_urls.append(url)
+            if "/basketball/nba/scoreboard?dates=" in url:
+                return {"events": [nba_event]}
+            return {"events": []}
+
+        with patch("oracles.fetch_standard_url", side_effect=fake_fetch):
+            games = oracle._fetch_espn_games()
+
+        nba_urls = [u for u in called_urls if "/basketball/nba/scoreboard" in u]
+        self.assertEqual(len(nba_urls), 2)
+        self.assertTrue(all("?dates=" in u for u in nba_urls))
+        self.assertEqual(len(games), 1)  # Deduplicated across today/tomorrow
+        self.assertEqual(games[0]["league"], "nba")
+
 
 if __name__ == "__main__":
     unittest.main()
