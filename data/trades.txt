@@ -9273,3 +9273,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
   Причина: TheOddsAPI/Pinnacle de-vigged Titans 13.9% vs Jaguars 86.1%
 
 [2026-11-29 18:19:21 UTC] [CYCLE #3657 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$22.58 | Equity=$24.52 (DD=37.60%)
+[2026-11-29 18:30:59 UTC] [CYCLE #3658 SUMMARY] Scanned=799 | PassedFilter=50 | Evaluated=12 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$22.58 | Equity=$24.67 (DD=37.21%)
