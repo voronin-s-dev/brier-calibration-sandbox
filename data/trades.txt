@@ -9434,3 +9434,13 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-11-30 18:49:10 UTC] [CYCLE #3813 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.87 | Equity=$24.87 (DD=36.70%)
 [2026-11-30 19:01:15 UTC] [CYCLE #3814 SUMMARY] Scanned=797 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.87 | Equity=$24.87 (DD=36.70%)
 [2026-11-30 19:10:19 UTC] [CYCLE #3815 SUMMARY] Scanned=772 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.87 | Equity=$24.87 (DD=36.70%)
+[2026-11-30 19:19:21 UTC] [OPEN TRADE #245] Spurs vs. Bucks
+  Категория: Sports | Сторона: YES | Источник: ESPN/DraftKings
+  Оценка бота: 84.1% vs Рынок (Ask VWAP): 78.0% (Перекос/Edge: +6.1 п.п.)
+  Стакан CLOB: BestBid=0.770, BestAsk=0.780, Проскальзывание входа/выхода=1.00% (<= 3.0%)
+  Келли: Полный=27.7%, Четверть(0.25x)=11.1% -> Применён=8.0% банка
+  Размер сделки: $1.99 USDC (2.55 shares @ $0.7800)
+  Условие выхода: Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP >= 0.985), or Stop-Loss <= 0.468 if P_est <= 70%
+  Причина: ESPN/DraftKings de-vigged Spurs 84.1% vs Bucks 15.9%
+
+[2026-11-30 19:19:21 UTC] [CYCLE #3816 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=13 | Edges(>=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$24.85 (DD=36.77%)
