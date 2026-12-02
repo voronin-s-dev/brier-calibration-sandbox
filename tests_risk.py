@@ -2110,6 +2110,51 @@ class TestRiskManagementV2(unittest.TestCase):
         self.assertEqual(len(games), 1)  # Deduplicated across today/tomorrow
         self.assertEqual(games[0]["league"], "nba")
 
+    def test_weather_oracle_singapore_and_chongqing_stations(self):
+        """Verify Singapore (WSSS) and Chongqing (ZUCK) airport stations are in WeatherOracle.STATIONS."""
+        from oracles import WeatherOracle
+        wo = WeatherOracle()
+        self.assertIn("singapore", wo.STATIONS)
+        self.assertEqual(wo.STATIONS["singapore"][3], "celsius")
+        self.assertIn("WSSS", wo.STATIONS["singapore"][4])
+        self.assertIn("chongqing", wo.STATIONS)
+        self.assertEqual(wo.STATIONS["chongqing"][3], "celsius")
+        self.assertIn("ZUCK", wo.STATIONS["chongqing"][4])
+
+    def test_sports_odds_oracle_cup_leagues_and_btts_skip(self):
+        """Verify domestic cups/additional leagues are registered and BTTS markets are skipped."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        leagues = {lg for lg, _ in oracle.ESPN_ENDPOINTS}
+        self.assertTrue({"dfb_pokal", "bra_1", "sco_1", "eng_2", "uel"}.issubset(leagues))
+
+        m_btts = MarketInfo(
+            id="btts_1",
+            question="FC Barcelona vs. Club Atlético de Madrid: Both Teams to Score",
+            slug="lal-bar-mad-btts",
+            description="",
+            resolution_source="La Liga",
+            has_official_source=True,
+            end_date_iso="2026-12-02T20:00:00Z",
+            hours_to_close=8.0,
+            liquidity_usd=80000.0,
+            volume_24h_usd=50000.0,
+            outcomes=["Yes", "No"],
+            gamma_prices=[0.55, 0.45],
+            clob_token_ids=["1", "2"],
+            order_min_size=1.0,
+            tick_size=0.01,
+            category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games") as mock_odds, \
+             patch.object(oracle, "_fetch_espn_games") as mock_espn:
+            self.assertIsNone(oracle.evaluate(m_btts))
+            mock_odds.assert_not_called()
+            mock_espn.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

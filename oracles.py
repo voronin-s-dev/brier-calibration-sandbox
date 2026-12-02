@@ -382,6 +382,8 @@ class WeatherOracle:
         "madrid": (40.4719, -3.5626, "Europe/Madrid", "celsius", "METAR LEMD (Madrid-Barajas)"),
         "helsinki": (60.3172, 24.9633, "Europe/Helsinki", "celsius", "METAR EFHK (Helsinki-Vantaa Airport)"),
         "qingdao": (36.3619, 120.0883, "Asia/Shanghai", "celsius", "METAR ZSQD (Qingdao Jiaodong)"),
+        "singapore": (1.368, 103.982, "Asia/Singapore", "celsius", "METAR WSSS (Singapore Changi)"),
+        "chongqing": (29.718, 106.639, "Asia/Shanghai", "celsius", "METAR ZUCK (Chongqing Jiangbei)"),
     }
 
     MONTHS = {
@@ -940,6 +942,16 @@ class SportsOddsOracle:
         ("ligue1", "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard"),
         ("eredivisie", "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard"),
         ("ucl", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard"),
+        ("uel", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard"),
+        ("uecl", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard"),
+        ("eng_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard"),
+        ("eng_fa", "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard"),
+        ("eng_league_cup", "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/scoreboard"),
+        ("dfb_pokal", "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.dfb_pokal/scoreboard"),
+        ("ita_coppa", "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.coppa_italia/scoreboard"),
+        ("esp_copa", "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard"),
+        ("sco_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.1/scoreboard"),
+        ("bra_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
         "basketball_nba", "americanfootball_nfl", "icehockey_nhl",
@@ -1201,7 +1213,7 @@ class SportsOddsOracle:
             return None
         q = market.question.strip()
         q_low = q.lower()
-        if any(skip in q_low for skip in ("spread:", "exact score", "o/u ", "over/under", "handicap", "map ")):
+        if any(skip in q_low for skip in ("spread:", "exact score", "o/u ", "over/under", "handicap", "map ", "both teams to score")):
             return None
 
         games = self._fetch_odds_api_games() + self._fetch_espn_games()
