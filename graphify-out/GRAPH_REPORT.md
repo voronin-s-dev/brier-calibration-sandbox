@@ -1,7 +1,7 @@
-# Graph Report - Polymarket-Sim  (2026-12-02)
+# Graph Report - Polymarket-Sim  (2026-12-04)
 
 ## Corpus Check
-- 36 files · ~210,037 words
+- 36 files · ~216,856 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .db 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bfe4ffa0`
+- Built from commit: `0b9b4c71`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

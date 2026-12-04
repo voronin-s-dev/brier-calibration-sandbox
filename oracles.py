@@ -384,6 +384,7 @@ class WeatherOracle:
         "qingdao": (36.3619, 120.0883, "Asia/Shanghai", "celsius", "METAR ZSQD (Qingdao Jiaodong)"),
         "singapore": (1.368, 103.982, "Asia/Singapore", "celsius", "METAR WSSS (Singapore Changi)"),
         "chongqing": (29.718, 106.639, "Asia/Shanghai", "celsius", "METAR ZUCK (Chongqing Jiangbei)"),
+        "karachi": (24.9065, 67.1608, "Asia/Karachi", "celsius", "METAR OPKC (Karachi Jinnah Intl)"),
     }
 
     MONTHS = {
@@ -933,14 +934,18 @@ class SportsOddsOracle:
         ("nba", "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"),
         ("nfl", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"),
         ("nhl", "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard"),
-        ("ncaab", "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"),
-        ("ncaaf", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"),
+        ("ncaab", "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=300"),
+        ("ncaaf", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300"),
         ("epl", "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard"),
         ("laliga", "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard"),
         ("bundesliga", "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard"),
         ("seriea", "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard"),
         ("ligue1", "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard"),
         ("eredivisie", "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard"),
+        ("por_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard"),
+        ("tur_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard"),
+        ("usa_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard"),
+        ("aus_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard"),
         ("ucl", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard"),
         ("uel", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard"),
         ("uecl", "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard"),
@@ -1093,7 +1098,8 @@ class SportsOddsOracle:
         for league, url in self.ESPN_ENDPOINTS:
             # Weekly football slates use the default scoreboard; daily/soccer leagues need explicit UTC dates
             # because ESPN's default endpoint lags on yesterday's finished slate during morning UTC hours.
-            urls = [url] if league in ("nfl", "ncaaf") else [f"{url}?dates={d_today}", f"{url}?dates={d_tomorrow}"]
+            sep = "&" if "?" in url else "?"
+            urls = [url] if league in ("nfl", "ncaaf") else [f"{url}{sep}dates={d_today}", f"{url}{sep}dates={d_tomorrow}"]
             for target_url in urls:
                 try:
                     data = fetch_standard_url(target_url, timeout=6.0, as_json=True)
