@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-06 12:19:28 UTC`
+**Обновлено:** `2026-12-06 12:31:01 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,8 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `3.4%` | `+83.8 п.п.` | `3.28%` | REJECTED: Contract price $0.034 outside sweet spot [$0.70, $0.92] |
+| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `2.6%` | `+67.9 п.п.` | `1.11%` | REJECTED: Contract price $0.026 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.7%` | `+85.5 п.п.` | `1.00%` | REJECTED: Contract price $0.017 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `71.3%` | `2.5%` | `+68.8 п.п.` | `0.51%` | REJECTED: Contract price $0.025 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `2.6%` | `+84.6 п.п.` | `1.53%` | REJECTED: Contract price $0.026 outside sweet spot [$0.70, $0.92] |
@@ -50,5 +52,3 @@
 | Exact Score: Sabah FK 0 - 4 FC Barcelona? | Sports | NO | `98.5%` | `91.0%` | `+7.5 п.п.` | `1.00%` | EXECUTED BUY #239 ($1.00 @ 0.9100) |
 | Exact Score: Sabah FK 0 - 3 FC Barcelona? | Sports | NO | `98.5%` | `91.0%` | `+7.5 п.п.` | `1.00%` | EXECUTED BUY #238 ($1.00 @ 0.9100) |
 | Will Elon Musk post <40 tweets from November 23 to | Geopolitics | NO | `96.2%` | `91.9%` | `+4.2 п.п.` | `0.50%` | REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap) |
-| Will SSC Napoli win on 2026-11-24? | Sports | NO | `94.0%` | `91.0%` | `+3.0 п.п.` | `1.00%` | EXECUTED BUY #237 ($1.00 @ 0.9100) |
-| Will AEK win on 2026-11-24? | Sports | NO | `95.0%` | `92.0%` | `+3.0 п.п.` | `1.00%` | EXECUTED BUY #236 ($1.00 @ 0.9200) |
