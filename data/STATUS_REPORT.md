@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-06 11:49:15 UTC`
+**Обновлено:** `2026-12-06 12:01:15 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,8 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `3.9%` | `+83.3 п.п.` | `3.30%` | REJECTED: Contract price $0.039 outside sweet spot [$0.70, $0.92] |
+| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `71.3%` | `3.7%` | `+67.6 п.п.` | `0.60%` | REJECTED: Contract price $0.037 outside sweet spot [$0.70, $0.92] |
 | Spurs vs. Bucks | Sports | YES | `84.1%` | `78.0%` | `+6.1 п.п.` | `1.00%` | EXECUTED BUY #245 ($1.99 @ 0.7800) |
 | Titans vs. Jaguars | Sports | NO | `86.1%` | `78.0%` | `+8.1 п.п.` | `1.00%` | EXECUTED BUY #244 ($1.96 @ 0.7800) |
 | Will Real Madrid CF vs. Deportivo Alavés end in a  | Sports | NO | `96.5%` | `92.0%` | `+4.5 п.п.` | `1.00%` | EXECUTED BUY #243 ($1.00 @ 0.9200) |
@@ -50,5 +52,3 @@
 | Will Elon Musk post <40 tweets from November 23 to | Geopolitics | NO | `94.5%` | `90.1%` | `+4.3 п.п.` | `1.50%` | REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap) |
 | Will ŠK Slovan Bratislava win on 2026-11-24? | Sports | NO | `95.0%` | `92.0%` | `+3.0 п.п.` | `1.00%` | EXECUTED BUY #235 ($1.00 @ 0.9200) |
 | Spread: Commanders (-3.5) | Sports | NO | `97.5%` | `86.0%` | `+11.5 п.п.` | `1.00%` | EXECUTED BUY #234 ($1.00 @ 0.8600) |
-| Will Elon Musk post 260-279 tweets from November 1 | Geopolitics | NO | `95.2%` | `91.1%` | `+4.1 п.п.` | `0.10%` | REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap) |
-| Will Elon Musk post 340-359 tweets from November 1 | Geopolitics | NO | `95.5%` | `89.4%` | `+6.1 п.п.` | `1.00%` | REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap) |
