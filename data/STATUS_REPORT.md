@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-06 13:01:11 UTC`
+**Обновлено:** `2026-12-06 13:10:14 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,7 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.7%` | `+64.8 п.п.` | `3.18%` | REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.12%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.30%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `2.5%` | `+84.7 п.п.` | `1.47%` | REJECTED: Contract price $0.025 outside sweet spot [$0.70, $0.92] |
@@ -51,4 +52,3 @@
 | Will Real Madrid CF vs. Deportivo Alavés end in a  | Sports | NO | `96.5%` | `92.0%` | `+4.5 п.п.` | `1.00%` | EXECUTED BUY #243 ($1.00 @ 0.9200) |
 | Warriors vs. Trail Blazers | Sports | NO | `77.2%` | `74.0%` | `+3.2 п.п.` | `1.00%` | EXECUTED BUY #242 ($1.22 @ 0.7400) |
 | Will MH Hapoel Be'er Sheva win on 2026-11-26? | Sports | NO | `95.0%` | `92.0%` | `+3.0 п.п.` | `1.00%` | EXECUTED BUY #241 ($1.00 @ 0.9200) |
-| Will Elon Musk post 300-319 tweets from November 2 | Geopolitics | NO | `95.0%` | `88.0%` | `+7.0 п.п.` | `1.00%` | REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap) |
