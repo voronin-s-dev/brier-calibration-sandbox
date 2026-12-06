@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-06 13:10:14 UTC`
+**Обновлено:** `2026-12-06 13:19:19 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,8 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.9%` | `+85.3 п.п.` | `1.56%` | REJECTED: Contract price $0.019 outside sweet spot [$0.70, $0.92] |
+| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.37%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.7%` | `+64.8 п.п.` | `3.18%` | REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.12%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.30%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
@@ -50,5 +52,3 @@
 | Spurs vs. Bucks | Sports | YES | `84.1%` | `78.0%` | `+6.1 п.п.` | `1.00%` | EXECUTED BUY #245 ($1.99 @ 0.7800) |
 | Titans vs. Jaguars | Sports | NO | `86.1%` | `78.0%` | `+8.1 п.п.` | `1.00%` | EXECUTED BUY #244 ($1.96 @ 0.7800) |
 | Will Real Madrid CF vs. Deportivo Alavés end in a  | Sports | NO | `96.5%` | `92.0%` | `+4.5 п.п.` | `1.00%` | EXECUTED BUY #243 ($1.00 @ 0.9200) |
-| Warriors vs. Trail Blazers | Sports | NO | `77.2%` | `74.0%` | `+3.2 п.п.` | `1.00%` | EXECUTED BUY #242 ($1.22 @ 0.7400) |
-| Will MH Hapoel Be'er Sheva win on 2026-11-26? | Sports | NO | `95.0%` | `92.0%` | `+3.0 п.п.` | `1.00%` | EXECUTED BUY #241 ($1.00 @ 0.9200) |
