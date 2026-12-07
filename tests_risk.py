@@ -2155,6 +2155,47 @@ class TestRiskManagementV2(unittest.TestCase):
             mock_odds.assert_not_called()
             mock_espn.assert_not_called()
 
+    def test_weather_oracle_tel_aviv_station(self):
+        """Verify Tel Aviv (LLBG) airport station is present in WeatherOracle.STATIONS."""
+        from oracles import WeatherOracle
+        wo = WeatherOracle()
+        self.assertIn("tel aviv", wo.STATIONS)
+        self.assertEqual(wo.STATIONS["tel aviv"][2], "Asia/Jerusalem")
+        self.assertEqual(wo.STATIONS["tel aviv"][3], "celsius")
+        self.assertIn("LLBG", wo.STATIONS["tel aviv"][4])
+
+    def test_odds_api_disk_cache_filters_started_games(self):
+        """Verify cached OddsAPI games whose commence time has passed are filtered out."""
+        import json
+        import os
+        import time
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        from oracles import SportsOddsOracle
+
+        past_iso = (datetime.now(timezone.utc) - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        future_iso = (datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cached_payload = {
+            "fetched_at": time.time(),
+            "games": [
+                {"league": "soccer_epl", "provider": "TheOddsAPI/Pinnacle", "date_iso": past_iso,
+                 "home_aliases": ["Team A"], "away_aliases": ["Team B"], "p_home": 0.5, "p_away": 0.3, "p_draw": 0.2, "vig": 0.03},
+                {"league": "soccer_epl", "provider": "TheOddsAPI/Pinnacle", "date_iso": future_iso,
+                 "home_aliases": ["Team C"], "away_aliases": ["Team D"], "p_home": 0.6, "p_away": 0.2, "p_draw": 0.2, "vig": 0.03},
+            ],
+        }
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
+            cache_file = Path(tmp_dir) / "odds_cache.json"
+            cache_file.write_text(json.dumps(cached_payload), encoding="utf-8")
+            oracle = SportsOddsOracle(odds_api_cache_path=cache_file)
+            with patch.dict(os.environ, {"THE_ODDS_API_KEY": "test_key_123"}):
+                games = oracle._fetch_odds_api_games()
+                self.assertEqual(len(games), 1)
+                self.assertEqual(games[0]["home_aliases"], ["Team C"])
+                # Second call uses memory cache and also filters started games
+                games_mem = oracle._fetch_odds_api_games()
+                self.assertEqual(len(games_mem), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -385,6 +385,7 @@ class WeatherOracle:
         "singapore": (1.368, 103.982, "Asia/Singapore", "celsius", "METAR WSSS (Singapore Changi)"),
         "chongqing": (29.718, 106.639, "Asia/Shanghai", "celsius", "METAR ZUCK (Chongqing Jiangbei)"),
         "karachi": (24.9065, 67.1608, "Asia/Karachi", "celsius", "METAR OPKC (Karachi Jinnah Intl)"),
+        "tel aviv": (32.0055, 34.8854, "Asia/Jerusalem", "celsius", "METAR LLBG (Tel Aviv Ben Gurion)"),
     }
 
     MONTHS = {
@@ -1118,20 +1119,32 @@ class SportsOddsOracle:
         self._espn_cache = (now, games)
         return games
 
+    @staticmethod
+    def _is_pregame_iso(date_iso: str, now_dt: datetime) -> bool:
+        """True if event start timestamp is strictly in the future (or missing/unparseable)."""
+        if not date_iso:
+            return True
+        try:
+            commence_dt = datetime.fromisoformat(date_iso.replace("Z", "+00:00"))
+            return commence_dt > now_dt
+        except Exception:
+            return True
+
     def _fetch_odds_api_games(self) -> List[Dict[str, Any]]:
         api_key = os.getenv("THE_ODDS_API_KEY", "").strip()
         if not api_key:
             return []
         now = time.time()
+        now_dt = datetime.now(timezone.utc)
         ttl_sec = 7200  # 2h disk+memory TTL -> ~12 calls/day (~360/mo, within 500/mo free tier)
         if self._odds_api_cache[1] and (now - self._odds_api_cache[0]) < ttl_sec:
-            return self._odds_api_cache[1]
+            return [g for g in self._odds_api_cache[1] if self._is_pregame_iso(str(g.get("date_iso") or ""), now_dt)]
         if self._odds_api_cache_path.exists():
             try:
                 cached = json.loads(self._odds_api_cache_path.read_text(encoding="utf-8"))
                 if (now - float(cached.get("fetched_at", 0.0))) < ttl_sec and isinstance(cached.get("games"), list):
                     self._odds_api_cache = (float(cached["fetched_at"]), cached["games"])
-                    return cached["games"]
+                    return [g for g in cached["games"] if self._is_pregame_iso(str(g.get("date_iso") or ""), now_dt)]
             except Exception:
                 pass
 
@@ -1142,19 +1155,13 @@ class SportsOddsOracle:
             "&bookmakers=pinnacle,betfair_ex_eu&oddsFormat=decimal"
         )
         games: List[Dict[str, Any]] = []
-        now_dt = datetime.now(timezone.utc)
         try:
             events = fetch_standard_url(url, timeout=8.0, as_json=True)
             if isinstance(events, list):
                 for ev in events:
                     commence_str = str(ev.get("commence_time") or "")
-                    if commence_str:
-                        try:
-                            commence_dt = datetime.fromisoformat(commence_str.replace("Z", "+00:00"))
-                            if commence_dt <= now_dt:
-                                continue  # Strictly pre-game only
-                        except Exception:
-                            pass
+                    if not self._is_pregame_iso(commence_str, now_dt):
+                        continue  # Strictly pre-game only
                     home = str(ev.get("home_team") or "")
                     away = str(ev.get("away_team") or "")
                     bms = ev.get("bookmakers") or []
