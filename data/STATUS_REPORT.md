@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-07 23:01:20 UTC`
+**Обновлено:** `2026-12-07 23:10:23 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -35,6 +35,7 @@
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Will Athletic Club win on 2026-10-10? | Sports | NO | `79.3%` | `59.0%` | `+20.3 п.п.` | `2.00%` | REJECTED: Contract price $0.590 outside sweet spot [$0.70, $0.92] |
+| Will Athletic Club win on 2026-10-10? | Sports | NO | `79.3%` | `59.0%` | `+20.3 п.п.` | `2.00%` | REJECTED: Contract price $0.590 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.9%` | `+85.3 п.п.` | `1.56%` | REJECTED: Contract price $0.019 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.7%` | `+64.8 п.п.` | `3.20%` | REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.9%` | `+85.3 п.п.` | `1.56%` | REJECTED: Contract price $0.019 outside sweet spot [$0.70, $0.92] |
@@ -51,4 +52,3 @@
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.7%` | `+85.5 п.п.` | `1.00%` | REJECTED: Contract price $0.017 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `71.3%` | `2.5%` | `+68.8 п.п.` | `0.51%` | REJECTED: Contract price $0.025 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `2.6%` | `+84.6 п.п.` | `1.53%` | REJECTED: Contract price $0.026 outside sweet spot [$0.70, $0.92] |
-| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `71.3%` | `3.2%` | `+68.1 п.п.` | `0.80%` | REJECTED: Contract price $0.032 outside sweet spot [$0.70, $0.92] |
