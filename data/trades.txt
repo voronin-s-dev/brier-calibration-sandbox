@@ -10670,3 +10670,7 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-12-08 21:19:32 UTC] [CYCLE #5028 SUMMARY] Scanned=800 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$23.65 (DD=39.80%)
 [2026-12-08 21:30:59 UTC] [CYCLE #5029 SUMMARY] Scanned=796 | PassedFilter=50 | Evaluated=16 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$23.81 (DD=39.40%)
 [2026-12-08 21:40:10 UTC] [CYCLE #5030 SUMMARY] Scanned=759 | PassedFilter=50 | Evaluated=16 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$23.88 (DD=39.23%)
+[EXIT] #246 | Will FC Bayern München vs. SK Slavia Praha end in a draw? (NO)
+  Shares: 1.11 | Entry VWAP: 0.9000 -> Exit Bid VWAP: 0.9960
+  Proceeds: $1.11 | Realized PnL: $+0.11 USDC | Reason: TAKE PROFIT (98.5%+ Bid Reached): Live CLOB Bid VWAP (99.6%) secured early with +10.7% gain
+[2026-12-08 21:49:13 UTC] [CYCLE #5031 SUMMARY] Scanned=799 | PassedFilter=50 | Evaluated=14 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
