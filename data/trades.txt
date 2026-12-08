@@ -10569,3 +10569,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
   Причина: Lopsided match no-draw consensus with 14.4h left
 
 [2026-12-08 05:33:12 UTC] [CYCLE #4929 SUMMARY] Scanned=798 | PassedFilter=50 | Evaluated=15 | Edges(>=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$23.86 (DD=39.26%)
+[2026-12-08 05:33:27 UTC] [CYCLE #4930 SUMMARY] Scanned=799 | PassedFilter=50 | Evaluated=15 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$22.88 | Equity=$23.86 (DD=39.26%)
