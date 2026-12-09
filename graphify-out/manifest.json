@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "oracles.py": {
-    "mtime": 1796815249.781257,
-    "seen": 1796815292.957943,
-    "ast_hash": "ad42406a2e89a03173897ef29237dd8c",
+    "mtime": 1796816129.3285844,
+    "seen": 1796816172.5499651,
+    "ast_hash": "54dd7d6d064c95437c33653304174bd9",
     "semantic_hash": ""
   },
   "polymarket_api.py": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "tests_risk.py": {
-    "mtime": 1796815249.805881,
-    "seen": 1796815292.9579606,
-    "ast_hash": "47e78a3ef8888dd6225826c4b4bc036a",
+    "mtime": 1796816101.5603845,
+    "seen": 1796816172.5499806,
+    "ast_hash": "40e58b99c04569b93a4ea57170f8e391",
     "semantic_hash": ""
   },
   "trader.py": {
-    "mtime": 1795782009.2123036,
-    "seen": 1795788640.5358164,
-    "ast_hash": "a58ee4e4184b8868d8f763c475880c85",
+    "mtime": 1796816101.546085,
+    "seen": 1796816172.5499823,
+    "ast_hash": "1d4297408cbbfd3bfb1367fdc445b176",
     "semantic_hash": ""
   },
   "trigger_cloud.py": {
@@ -84,32 +84,32 @@
     "semantic_hash": ""
   },
   "data/GOVERNANCE_REPORT.md": {
-    "mtime": 1796815006.7687976,
-    "seen": 1796815292.9579916,
-    "ast_hash": "ac7afa1d5f5da8c72d0b1f272d2b7c02",
+    "mtime": 1796815866.5374484,
+    "seen": 1796816172.5500073,
+    "ast_hash": "89406dbe0be03b2f98f1debfba628a26",
     "semantic_hash": ""
   },
   "data/STATUS_REPORT.md": {
-    "mtime": 1796815006.2906873,
-    "seen": 1796815292.9579933,
-    "ast_hash": "84545daa8789946e983daea5a0be33c8",
+    "mtime": 1796815866.166456,
+    "seen": 1796816172.5500085,
+    "ast_hash": "d36c42cf6fedac1d4d2ba3e43e279c69",
     "semantic_hash": ""
   },
   "data/dashboard.html": {
-    "mtime": 1796815006.2916877,
-    "seen": 1796815292.9579947,
-    "ast_hash": "e891d3c6f6a38637668442ddef16dcf9",
+    "mtime": 1796815866.1678364,
+    "seen": 1796816172.5500102,
+    "ast_hash": "9ecf0539bde08099bbb96f14e87da764",
     "semantic_hash": ""
   },
   "data/trades.txt": {
-    "mtime": 1796814994.0715559,
-    "seen": 1796815292.9579964,
-    "ast_hash": "c6f6453dab00f1a68bf8d4faef02037a",
+    "mtime": 1796815321.5108728,
+    "seen": 1796816172.5500114,
+    "ast_hash": "a01d896efe14311a3cbe17b91a43a8e6",
     "semantic_hash": ""
   },
   "data/last_digest.json": {
-    "mtime": 1796815255.376466,
-    "seen": 1796815292.95793,
+    "mtime": 1796816129.7831135,
+    "seen": 1796816172.549953,
     "ast_hash": "12042c79a48ac6bbb9f9d93d2aa60960",
     "semantic_hash": ""
   },
@@ -168,8 +168,8 @@
     "semantic_hash": ""
   },
   ".agents/rules/agentic-market-sim.md": {
-    "mtime": 1796815000.5382338,
-    "seen": 1796815292.957979,
+    "mtime": 1796815324.8582935,
+    "seen": 1796816172.5499978,
     "ast_hash": "cd1352c1776ebffbf6209a4eab173519",
     "semantic_hash": ""
   },

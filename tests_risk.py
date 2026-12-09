@@ -2254,6 +2254,43 @@ class TestRiskManagementV2(unittest.TestCase):
         self.assertEqual(len(games), 1)
         self.assertEqual(games[0]["home_aliases"], ["Team Future"])
 
+    def test_sports_odds_oracle_norm_team_nordic_and_dotted_clubs(self):
+        """Verify non-NFKD Latin characters (ø, ł) and dotted prefixes (F.C.) match ESPN names."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        self.assertEqual(oracle._norm_team("FK Bodø/Glimt"), oracle._norm_team("Bodo/Glimt"))
+        self.assertEqual(oracle._norm_team("F.C. København"), oracle._norm_team("Kobenhavn"))
+
+        fake_espn = [
+            {
+                "league": "ucl", "provider": "ESPN/DraftKings", "date_iso": "2026-12-09T20:00:00Z",
+                "home_aliases": ["Lens", "RC Lens"],
+                "away_aliases": ["Bodo/Glimt"],
+                "p_home": 0.55, "p_away": 0.22, "p_draw": 0.23, "vig": 0.04,
+            }
+        ]
+        m = MarketInfo(
+            id="900001", question="Will FK Bodø/Glimt win on 2026-12-09?", slug="bodo-glimt", description="",
+            resolution_source="UCL", has_official_source=True, end_date_iso="2026-12-09T20:00:00Z",
+            hours_to_close=8.0, liquidity_usd=20000.0, volume_24h_usd=30000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.20, 0.80], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            res = oracle.evaluate(m)
+            self.assertIsNotNone(res)
+            self.assertAlmostEqual(res.p_yes, 0.22, places=4)
+
+    def test_soccer_draw_trap_and_entertainment_word_boundaries(self):
+        """Verify FK/RCD soccer clubs are caught and entertainment traps respect word boundaries."""
+        self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will FK Bodø/Glimt win on 2026-12-09?"))
+        self.assertFalse(GrokCharterPaperTrader.is_entertainment_or_meme_trap("Will updating the policy pass by Friday?"))
+        self.assertFalse(GrokCharterPaperTrader.is_entertainment_or_meme_trap("Speedway Grand Prix winner?"))
+
 
 if __name__ == "__main__":
     unittest.main()

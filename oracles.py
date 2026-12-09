@@ -987,12 +987,25 @@ class SportsOddsOracle:
         except Exception:
             return None
 
-    @staticmethod
-    def _norm_team(name: str) -> str:
+    _TEAM_CHAR_TRANSLIT = str.maketrans({
+        "ø": "o", "Ø": "O",
+        "ł": "l", "Ł": "L",
+        "đ": "d", "Đ": "D",
+        "ð": "d", "Ð": "D",
+        "þ": "th", "Þ": "Th",
+        "æ": "ae", "Æ": "AE",
+        "œ": "oe", "Œ": "OE",
+        "ß": "ss",
+    })
+
+    @classmethod
+    def _norm_team(cls, name: str) -> str:
         """Normalizes team names for cross-platform matching (Polymarket <-> ESPN/OddsAPI)."""
-        s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii").lower()
+        s = name.translate(cls._TEAM_CHAR_TRANSLIT)
+        s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").lower()
+        s = re.sub(r"\b([a-z])\.([a-z])\.?", r"\1\2", s)
         s = re.sub(r"[^a-z0-9\s]", " ", s)
-        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|cd|ud|ssc|sk|fk|sv|tsv|vfb|as|ss|sl|ca|club)\b", " ", s)
+        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|as|ss|sl|ca|club)\b", " ", s)
         return re.sub(r"\s+", " ", s).strip()
 
     @classmethod

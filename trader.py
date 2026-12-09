@@ -229,7 +229,7 @@ class GrokCharterPaperTrader:
             return False
 
         soccer_keywords = [
-            " fc", " cf", "real madrid", "barcelona", "bayern",
+            " fc", " cf", " fk ", " rcd ", " vfb ", " tsg ", "real madrid", "barcelona", "bayern",
             "juventus", "inter milan", "ac milan", "milan", "arsenal", "chelsea", "liverpool",
             "tottenham", "newcastle", "dortmund", "psg", "paris saint-germain",
             "atletico", "roma", "napoli", "benfica", "sporting", "porto", "ajax",
@@ -266,7 +266,7 @@ class GrokCharterPaperTrader:
             "box office", "album", "billboard", "grammy", "oscar", "emmy", "met gala",
             "gossip", "paparazzi", "celebrity", "tiktok",
         )
-        return any(k in q for k in entertainment_keywords)
+        return any(re.search(rf"\b{re.escape(k)}\b", q) for k in entertainment_keywords)
 
     def _evaluate_market_probability(
         self,
