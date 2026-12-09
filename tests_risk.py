@@ -2196,6 +2196,64 @@ class TestRiskManagementV2(unittest.TestCase):
                 games_mem = oracle._fetch_odds_api_games()
                 self.assertEqual(len(games_mem), 1)
 
+    def test_sports_odds_oracle_rejects_question_date_mismatch(self):
+        """Verify explicit 'on YYYY-MM-DD' in Sports question prevents matching a game on another date."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        fake_espn = [
+            {
+                "league": "laliga", "provider": "ESPN/DraftKings", "date_iso": "2026-12-09T19:00:00Z",
+                "home_aliases": ["Athletic Club", "Athletic Bilbao"],
+                "away_aliases": ["Villarreal CF"],
+                "p_home": 0.40, "p_away": 0.35, "p_draw": 0.25, "vig": 0.05,
+            }
+        ]
+        m_stale = MarketInfo(
+            id="5014980", question="Will Athletic Club win on 2026-10-10?", slug="athletic-oct10", description="",
+            resolution_source="La Liga", has_official_source=True, end_date_iso="2026-12-09T19:00:00Z",
+            hours_to_close=8.0, liquidity_usd=33000.0, volume_24h_usd=50000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.41, 0.59], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_valid = MarketInfo(
+            id="5014981", question="Will Athletic Club win on 2026-12-09?", slug="athletic-dec09", description="",
+            resolution_source="La Liga", has_official_source=True, end_date_iso="2026-12-09T19:00:00Z",
+            hours_to_close=8.0, liquidity_usd=33000.0, volume_24h_usd=50000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.41, 0.59], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            self.assertIsNone(oracle.evaluate(m_stale))
+            res_valid = oracle.evaluate(m_valid)
+            self.assertIsNotNone(res_valid)
+            self.assertAlmostEqual(res_valid.p_yes, 0.40, places=4)
+
+    def test_sports_odds_oracle_espn_cache_filters_started_games(self):
+        """Verify cached ESPN games whose start time has passed are filtered out on cache hit."""
+        import time
+        from datetime import datetime, timedelta, timezone
+        from oracles import SportsOddsOracle
+
+        past_iso = (datetime.now(timezone.utc) - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        future_iso = (datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        oracle = SportsOddsOracle(cache_ttl_sec=600)
+        oracle._espn_cache = (
+            time.time(),
+            [
+                {"league": "ned.1", "provider": "ESPN/DraftKings", "date_iso": past_iso,
+                 "home_aliases": ["Team Past"], "away_aliases": ["Team B"], "p_home": 0.5, "p_away": 0.3, "p_draw": 0.2, "vig": 0.03},
+                {"league": "ned.1", "provider": "ESPN/DraftKings", "date_iso": future_iso,
+                 "home_aliases": ["Team Future"], "away_aliases": ["Team D"], "p_home": 0.6, "p_away": 0.2, "p_draw": 0.2, "vig": 0.03},
+            ],
+        )
+        games = oracle._fetch_espn_games()
+        self.assertEqual(len(games), 1)
+        self.assertEqual(games[0]["home_aliases"], ["Team Future"])
+
 
 if __name__ == "__main__":
     unittest.main()

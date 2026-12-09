@@ -1089,9 +1089,9 @@ class SportsOddsOracle:
 
     def _fetch_espn_games(self) -> List[Dict[str, Any]]:
         now = time.time()
-        if self._espn_cache[1] and (now - self._espn_cache[0]) < self.cache_ttl_sec:
-            return self._espn_cache[1]
         now_utc = datetime.now(timezone.utc)
+        if self._espn_cache[1] and (now - self._espn_cache[0]) < self.cache_ttl_sec:
+            return [g for g in self._espn_cache[1] if self._is_pregame_iso(str(g.get("date_iso") or ""), now_utc)]
         d_today = now_utc.strftime("%Y%m%d")
         d_tomorrow = (now_utc + timedelta(days=1)).strftime("%Y%m%d")
         games: List[Dict[str, Any]] = []
@@ -1211,11 +1211,24 @@ class SportsOddsOracle:
 
     @staticmethod
     def _date_compatible(market: MarketInfo, event_date_iso: str) -> bool:
-        if not market.end_date_iso or not event_date_iso:
+        if not event_date_iso:
+            return True
+        try:
+            e_dt = datetime.fromisoformat(event_date_iso.replace("Z", "+00:00"))
+        except Exception:
+            return True
+        q_date_m = re.search(r"\bon\s+(\d{4}-\d{2}-\d{2})\b", market.question, flags=re.IGNORECASE)
+        if q_date_m:
+            try:
+                q_date = datetime.strptime(q_date_m.group(1), "%Y-%m-%d").date()
+                if abs((e_dt.date() - q_date).days) > 1:
+                    return False
+            except Exception:
+                pass
+        if not market.end_date_iso:
             return True
         try:
             m_dt = datetime.fromisoformat(market.end_date_iso.replace("Z", "+00:00"))
-            e_dt = datetime.fromisoformat(event_date_iso.replace("Z", "+00:00"))
             return abs((m_dt - e_dt).total_seconds()) <= 36 * 3600
         except Exception:
             return True
