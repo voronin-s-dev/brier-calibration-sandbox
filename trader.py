@@ -1005,7 +1005,9 @@ class GrokCharterPaperTrader:
                 and not any(w in mkt.question.lower() for w in ["above", "below", "or higher", "or lower", "or more", "or less"])
             ):
                 decision = "REJECTED: Narrow weather bracket NO bet prohibited (airport METAR microclimate tail risk)"
-            elif mkt.category == "Sports" and chosen_side == "YES" and self.is_soccer_draw_trap(mkt.question):
+            elif mkt.category == "Sports" and chosen_side == "YES" and (
+                self.is_soccer_draw_trap(mkt.question) or bool((eval_res.supporting_data or {}).get("has_draw"))
+            ):
                 decision = "REJECTED: Soccer Draw Guard: Binary YES on 3-way soccer match winner prohibited (draw resolves to $0.00)"
             elif self.is_social_mention_count_trap(mkt.question):
                 decision = "REJECTED: Social Mention Count Guard: Tweet/post count bracket markets prohibited (burst variance trap)"

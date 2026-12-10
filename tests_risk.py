@@ -2340,6 +2340,68 @@ class TestRiskManagementV2(unittest.TestCase):
             self.assertIsNotNone(res_ksa)
             self.assertAlmostEqual(res_ksa.p_yes, 0.26, places=4)
 
+    def test_sports_odds_oracle_skips_null_espn_odds_and_marks_has_draw(self):
+        """Verify odds=[None] on one ESPN event does not crash or abort subsequent league events, and 3-way win markets carry has_draw."""
+        from unittest.mock import patch
+        from datetime import datetime, timedelta, timezone
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        future_iso = (datetime.now(timezone.utc) + timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        null_odds_ev = {
+            "id": "bad_1",
+            "date": future_iso,
+            "competitions": [{
+                "status": {"type": {"state": "pre"}},
+                "odds": [None],
+                "competitors": [],
+            }],
+        }
+        good_ev = {
+            "id": "good_1",
+            "date": future_iso,
+            "competitions": [{
+                "status": {"type": {"state": "pre"}},
+                "odds": [{
+                    "provider": {"displayName": "DraftKings"},
+                    "moneyline": {
+                        "home": {"close": {"odds": "-150"}},
+                        "away": {"close": {"odds": "+350"}},
+                        "draw": {"close": {"odds": "+280"}},
+                    },
+                    "homeTeamOdds": {"team": {"displayName": "Trabzonspor", "abbreviation": "TRAB"}},
+                    "awayTeamOdds": {"team": {"displayName": "Jablonec", "abbreviation": "JABL"}},
+                }],
+            }],
+        }
+
+        self.assertIsNone(SportsOddsOracle._parse_espn_event("uecl", null_odds_ev))
+
+        oracle = SportsOddsOracle()
+
+        def fake_fetch(url, timeout=6.0, as_json=True):
+            if "uefa.europa.conf" in url:
+                return {"events": [null_odds_ev, good_ev]}
+            return {"events": []}
+
+        with patch("oracles.fetch_standard_url", side_effect=fake_fetch):
+            games = oracle._fetch_espn_games()
+
+        self.assertEqual(len(games), 1)
+        self.assertEqual(games[0]["league"], "uecl")
+        self.assertEqual(games[0]["home_aliases"], ["Trabzonspor", "TRAB"])
+
+        m_trab = MarketInfo(
+            id="900004", question="Will Trabzonspor win on " + future_iso[:10] + "?", slug="trabzonspor", description="",
+            resolution_source="UECL", has_official_source=True, end_date_iso=future_iso,
+            hours_to_close=5.0, liquidity_usd=25000.0, volume_24h_usd=20000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.50, 0.50], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        res = oracle.evaluate(m_trab)
+        self.assertIsNotNone(res)
+        self.assertTrue(res.supporting_data.get("has_draw"))
+
 
 if __name__ == "__main__":
     unittest.main()

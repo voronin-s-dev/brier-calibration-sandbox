@@ -1040,7 +1040,7 @@ class SportsOddsOracle:
         comp = comps[0]
         if comp.get("status", {}).get("type", {}).get("state") != "pre":
             return None
-        odds_list = comp.get("odds") or []
+        odds_list = [item for item in (comp.get("odds") or []) if isinstance(item, dict)]
         if not odds_list:
             return None
         o = odds_list[0]
@@ -1121,7 +1121,10 @@ class SportsOddsOracle:
                 try:
                     data = fetch_standard_url(target_url, timeout=6.0, as_json=True)
                     for ev in (data or {}).get("events", []):
-                        parsed = self._parse_espn_event(league, ev)
+                        try:
+                            parsed = self._parse_espn_event(league, ev)
+                        except Exception:
+                            continue
                         if parsed is not None:
                             dedup_key = (
                                 league,
@@ -1296,7 +1299,7 @@ class SportsOddsOracle:
                         oracle_used="SportsBookmakerOddsOracle", official_source=g["provider"],
                         p_yes=p_yes, p_no=round(1.0 - p_yes, 4), confidence=0.88,
                         rationale=f"{g['provider']} de-vigged {team_q} win {p_yes*100:.1f}% (vig {g['vig']*100:.1f}%)",
-                        supporting_data={"provider": g["provider"], "league": g["league"]},
+                        supporting_data={"provider": g["provider"], "league": g["league"], "has_draw": g["p_draw"] > 0.05},
                     )
                 if self._team_matches(team_q, g["away_aliases"]):
                     p_yes = round(min(max(g["p_away"], 0.02), 0.98), 4)
@@ -1305,7 +1308,7 @@ class SportsOddsOracle:
                         oracle_used="SportsBookmakerOddsOracle", official_source=g["provider"],
                         p_yes=p_yes, p_no=round(1.0 - p_yes, 4), confidence=0.88,
                         rationale=f"{g['provider']} de-vigged {team_q} win {p_yes*100:.1f}% (vig {g['vig']*100:.1f}%)",
-                        supporting_data={"provider": g["provider"], "league": g["league"]},
+                        supporting_data={"provider": g["provider"], "league": g["league"], "has_draw": g["p_draw"] > 0.05},
                     )
             return None
 
