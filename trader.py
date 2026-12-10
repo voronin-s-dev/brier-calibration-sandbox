@@ -229,7 +229,8 @@ class GrokCharterPaperTrader:
             return False
 
         soccer_keywords = [
-            " fc", " cf", " fk ", " rcd ", " vfb ", " tsg ", "real madrid", "barcelona", "bayern",
+            " fc", " cf", " fk ", " tc ", " nk ", " rcd ", " vfb ", " tsg ", "saudi club",
+            "real madrid", "barcelona", "bayern",
             "juventus", "inter milan", "ac milan", "milan", "arsenal", "chelsea", "liverpool",
             "tottenham", "newcastle", "dortmund", "psg", "paris saint-germain",
             "atletico", "roma", "napoli", "benfica", "sporting", "porto", "ajax",

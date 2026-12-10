@@ -2286,10 +2286,59 @@ class TestRiskManagementV2(unittest.TestCase):
             self.assertAlmostEqual(res.p_yes, 0.22, places=4)
 
     def test_soccer_draw_trap_and_entertainment_word_boundaries(self):
-        """Verify FK/RCD soccer clubs are caught and entertainment traps respect word boundaries."""
+        """Verify FK/RCD/TC soccer clubs are caught and entertainment traps respect word boundaries."""
         self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will FK Bodø/Glimt win on 2026-12-09?"))
+        self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will Ferencvárosi TC win on 2026-12-10?"))
+        self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will Al Faisaly Saudi Club win on 2026-12-10?"))
         self.assertFalse(GrokCharterPaperTrader.is_entertainment_or_meme_trap("Will updating the policy pass by Friday?"))
         self.assertFalse(GrokCharterPaperTrader.is_entertainment_or_meme_trap("Speedway Grand Prix winner?"))
+
+    def test_sports_odds_oracle_hungarian_tc_and_saudi_club_matching(self):
+        """Verify TC/NK club suffixes, Hungarian -i forms (Ferencvarosi), and Saudi Club names match ESPN."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        self.assertEqual(oracle._norm_team("Ferencvárosi TC"), "ferencvarosi")
+        self.assertTrue(oracle._team_matches("Ferencvárosi TC", ["Ferencvaros", "FER"]))
+        self.assertTrue(oracle._team_matches("Al Faisaly Saudi Club", ["Al Faisaly", "ALF"]))
+        self.assertIn(("ksa_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard"), oracle.ESPN_ENDPOINTS)
+
+        fake_espn = [
+            {
+                "league": "uel", "provider": "ESPN/DraftKings", "date_iso": "2026-12-10T20:00:00Z",
+                "home_aliases": ["Lech Poznan"], "away_aliases": ["Ferencvaros", "FER"],
+                "p_home": 0.35, "p_away": 0.38, "p_draw": 0.27, "vig": 0.05,
+            },
+            {
+                "league": "ksa_1", "provider": "ESPN/DraftKings", "date_iso": "2026-12-10T14:45:00Z",
+                "home_aliases": ["Al Faisaly", "ALF"], "away_aliases": ["Al Khaleej", "KHA"],
+                "p_home": 0.39, "p_away": 0.35, "p_draw": 0.26, "vig": 0.06,
+            },
+        ]
+        m_uel = MarketInfo(
+            id="900002", question="Will Ferencvárosi TC win on 2026-12-10?", slug="ferencvaros", description="",
+            resolution_source="UEL", has_official_source=True, end_date_iso="2026-12-10T20:00:00Z",
+            hours_to_close=8.0, liquidity_usd=112000.0, volume_24h_usd=50000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.385, 0.615], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_ksa = MarketInfo(
+            id="900003", question="Will Al Faisaly Saudi Club vs. Al Khaleej Saudi Club end in a draw?", slug="ksa-draw", description="",
+            resolution_source="KSA", has_official_source=True, end_date_iso="2026-12-10T14:45:00Z",
+            hours_to_close=3.0, liquidity_usd=35000.0, volume_24h_usd=20000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.265, 0.735], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            res_uel = oracle.evaluate(m_uel)
+            self.assertIsNotNone(res_uel)
+            self.assertAlmostEqual(res_uel.p_yes, 0.38, places=4)
+            res_ksa = oracle.evaluate(m_ksa)
+            self.assertIsNotNone(res_ksa)
+            self.assertAlmostEqual(res_ksa.p_yes, 0.26, places=4)
 
 
 if __name__ == "__main__":

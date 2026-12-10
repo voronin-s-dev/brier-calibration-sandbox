@@ -958,6 +958,7 @@ class SportsOddsOracle:
         ("esp_copa", "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard"),
         ("sco_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.1/scoreboard"),
         ("bra_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"),
+        ("ksa_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
         "basketball_nba", "americanfootball_nfl", "icehockey_nhl",
@@ -1005,7 +1006,7 @@ class SportsOddsOracle:
         s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").lower()
         s = re.sub(r"\b([a-z])\.([a-z])\.?", r"\1\2", s)
         s = re.sub(r"[^a-z0-9\s]", " ", s)
-        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|as|ss|sl|ca|club)\b", " ", s)
+        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b", " ", s)
         return re.sub(r"\s+", " ", s).strip()
 
     @classmethod
@@ -1020,6 +1021,8 @@ class SportsOddsOracle:
             if not c_norm:
                 continue
             if q_norm == c_norm:
+                return True
+            if min(len(q_norm), len(c_norm)) >= 7 and (q_norm == c_norm + "i" or c_norm == q_norm + "i"):
                 return True
             c_tokens = set(c_norm.split())
             if q_tokens.issubset(c_tokens) or c_tokens.issubset(q_tokens):
