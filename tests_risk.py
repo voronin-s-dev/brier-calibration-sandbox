@@ -2402,6 +2402,79 @@ class TestRiskManagementV2(unittest.TestCase):
         self.assertIsNotNone(res)
         self.assertTrue(res.supporting_data.get("has_draw"))
 
+    def test_sports_odds_oracle_second_tier_and_team_aliases(self):
+        """Verify 2nd-tier European leagues and German/Arabic transliteration aliases match and trigger draw guard."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        leagues = {lg for lg, _ in oracle.ESPN_ENDPOINTS}
+        for lg in ("esp_2", "ger_2", "ita_2", "fra_2", "ned_2"):
+            self.assertIn(lg, leagues)
+
+        self.assertTrue(oracle._team_matches("Hamburger SV", ["Hamburg SV", "Hamburg", "HSV"]))
+        self.assertTrue(oracle._team_matches("Al Qadisiyah Saudi Club", ["Al Qadsiah", "QAD"]))
+        self.assertTrue(oracle._team_matches("UD Almería", ["Almería"]))
+        self.assertTrue(oracle._team_matches("SBV Excelsior", ["Excelsior"]))
+
+        self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will Hamburger SV win on 2026-12-11?"))
+        self.assertTrue(GrokCharterPaperTrader.is_soccer_draw_trap("Will UD Almería win on 2026-12-11?"))
+
+        fake_espn = [
+            {
+                "league": "ger_1", "provider": "ESPN/DraftKings", "date_iso": "2026-12-11T19:30:00Z",
+                "home_aliases": ["Hamburg SV", "Hamburg", "HSV"], "away_aliases": ["Schalke 04"],
+                "p_home": 0.45, "p_away": 0.28, "p_draw": 0.27, "vig": 0.05,
+            },
+            {
+                "league": "ksa_1", "provider": "ESPN/DraftKings", "date_iso": "2026-12-11T15:00:00Z",
+                "home_aliases": ["Al Qadsiah", "QAD"], "away_aliases": ["Al Fateh", "FAT"],
+                "p_home": 0.52, "p_away": 0.22, "p_draw": 0.26, "vig": 0.05,
+            },
+            {
+                "league": "esp_2", "provider": "ESPN/DraftKings", "date_iso": "2026-12-11T19:30:00Z",
+                "home_aliases": ["Almería"], "away_aliases": ["Albacete"],
+                "p_home": 0.55, "p_away": 0.20, "p_draw": 0.25, "vig": 0.05,
+            },
+        ]
+        m_hsv = MarketInfo(
+            id="900005", question="Will Hamburger SV win on 2026-12-11?", slug="hsv", description="",
+            resolution_source="Bundesliga", has_official_source=True, end_date_iso="2026-12-11T19:30:00Z",
+            hours_to_close=8.0, liquidity_usd=206000.0, volume_24h_usd=50000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.45, 0.55], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_qad = MarketInfo(
+            id="900006", question="Will Al Qadisiyah Saudi Club win on 2026-12-11?", slug="qad", description="",
+            resolution_source="KSA", has_official_source=True, end_date_iso="2026-12-11T15:00:00Z",
+            hours_to_close=3.0, liquidity_usd=59000.0, volume_24h_usd=20000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.52, 0.48], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_alm = MarketInfo(
+            id="900007", question="Will UD Almería vs. Albacete Balompié end in a draw?", slug="alm-draw", description="",
+            resolution_source="LaLiga2", has_official_source=True, end_date_iso="2026-12-11T19:30:00Z",
+            hours_to_close=8.0, liquidity_usd=28000.0, volume_24h_usd=10000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.25, 0.75], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            r1 = oracle.evaluate(m_hsv)
+            self.assertIsNotNone(r1)
+            self.assertAlmostEqual(r1.p_yes, 0.45, places=4)
+            self.assertTrue(r1.supporting_data.get("has_draw"))
+
+            r2 = oracle.evaluate(m_qad)
+            self.assertIsNotNone(r2)
+            self.assertAlmostEqual(r2.p_yes, 0.52, places=4)
+            self.assertTrue(r2.supporting_data.get("has_draw"))
+
+            r3 = oracle.evaluate(m_alm)
+            self.assertIsNotNone(r3)
+            self.assertAlmostEqual(r3.p_yes, 0.25, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

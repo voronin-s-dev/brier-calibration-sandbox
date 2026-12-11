@@ -959,6 +959,11 @@ class SportsOddsOracle:
         ("sco_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.1/scoreboard"),
         ("bra_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"),
         ("ksa_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard"),
+        ("esp_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard"),
+        ("ger_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.2/scoreboard"),
+        ("ita_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.2/scoreboard"),
+        ("fra_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.2/scoreboard"),
+        ("ned_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.2/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
         "basketball_nba", "americanfootball_nfl", "icehockey_nhl",
@@ -999,6 +1004,14 @@ class SportsOddsOracle:
         "ß": "ss",
     })
 
+    _TEAM_TOKEN_ALIASES: Dict[str, str] = {
+        "hamburger": "hamburg",
+        "qadisiyah": "qadsiah",
+        "qadisiya": "qadsiah",
+        "munchen": "munich",
+        "nurnberg": "nuremberg",
+    }
+
     @classmethod
     def _norm_team(cls, name: str) -> str:
         """Normalizes team names for cross-platform matching (Polymarket <-> ESPN/OddsAPI)."""
@@ -1006,8 +1019,9 @@ class SportsOddsOracle:
         s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").lower()
         s = re.sub(r"\b([a-z])\.([a-z])\.?", r"\1\2", s)
         s = re.sub(r"[^a-z0-9\s]", " ", s)
-        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b", " ", s)
-        return re.sub(r"\s+", " ", s).strip()
+        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|vfl|fsv|spvgg|sbv|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b", " ", s)
+        tokens = [cls._TEAM_TOKEN_ALIASES.get(tok, tok) for tok in s.split()]
+        return " ".join(tokens)
 
     @classmethod
     def _team_matches(cls, query_team: str, candidate_names: List[str]) -> bool:
