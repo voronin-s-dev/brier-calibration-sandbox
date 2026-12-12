@@ -1016,6 +1016,39 @@ class SportsOddsOracle:
         "nurnberg": "nuremberg",
     }
 
+    _GENERIC_SINGLE_ALIAS_TOKENS: frozenset = frozenset({
+        "athletic", "atletico", "united", "city", "real", "sporting", "deportivo",
+        "racing", "central", "inter", "dynamo", "rovers", "wanderers", "rangers",
+        "town", "albion", "olympic", "olympique", "royal", "union", "nacional",
+        "independiente", "america", "republic", "state", "tech", "saudi",
+        "al", "el", "la", "las", "los", "le", "de", "del", "di", "da", "do", "du",
+        "san", "santa", "saint", "st", "new", "north", "south", "west", "east",
+        "milan", "madrid", "manchester", "bristol", "sheffield", "munich",
+        "paris", "london", "miami", "chicago", "boston", "houston", "dallas",
+        "detroit", "atlanta", "seattle", "denver", "phoenix", "philadelphia",
+        "toronto", "melbourne", "sydney",
+    })
+
+    _SINGLE_TOKEN_MASCOTS: frozenset = frozenset({
+        "jets", "bears", "tigers", "eagles", "hawks", "wolves", "lions",
+        "bulldogs", "wildcats", "cardinals", "knights", "hornets", "wizards",
+        "warriors", "cavaliers", "aggies", "broncos", "giants", "kings",
+        "panthers", "cougars", "rebels", "braves", "blues", "reds", "falcons",
+        "browns", "bruins", "devils", "flames", "oilers", "sharks", "stars",
+        "ducks", "senators", "predators", "raiders", "chargers", "rams",
+        "vikings", "saints", "jaguars", "titans", "texans", "colts", "bills",
+        "dolphins", "patriots", "steelers", "ravens", "bengals", "cowboys",
+        "commanders", "packers", "buccaneers", "seahawks", "49ers", "bobcats",
+        "spartans", "trojans", "mustangs", "pirates", "mountaineers", "huskies",
+        "gators", "seminoles", "hurricanes",
+    })
+
+    _DISALLOWED_SUBSET_EXTRA_TOKENS: frozenset = frozenset({
+        "jets", "city", "united", "rovers", "athletic", "wanderers", "rangers",
+        "town", "albion", "state", "tech", "miami", "wednesday", "women",
+        "u21", "u19", "ii", "b",
+    })
+
     @classmethod
     def _norm_team(cls, name: str) -> str:
         """Normalizes team names for cross-platform matching (Polymarket <-> ESPN/OddsAPI)."""
@@ -1023,7 +1056,7 @@ class SportsOddsOracle:
         s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").lower()
         s = re.sub(r"\b([a-z])\.([a-z])\.?", r"\1\2", s)
         s = re.sub(r"[^a-z0-9\s]", " ", s)
-        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|tsv|vfb|vfl|fsv|spvgg|sbv|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b", " ", s)
+        s = re.sub(r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|sg|tsv|vfb|vfl|fsv|spvgg|sbv|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b", " ", s)
         tokens = [cls._TEAM_TOKEN_ALIASES.get(tok, tok) for tok in s.split()]
         return " ".join(tokens)
 
@@ -1036,16 +1069,25 @@ class SportsOddsOracle:
         q_tokens = set(q_norm.split())
         for cand in candidate_names:
             c_norm = cls._norm_team(cand)
-            if not c_norm:
+            if not c_norm or len(c_norm) < 2:
                 continue
             if q_norm == c_norm:
                 return True
             if min(len(q_norm), len(c_norm)) >= 7 and (q_norm == c_norm + "i" or c_norm == q_norm + "i"):
                 return True
             c_tokens = set(c_norm.split())
-            if q_tokens.issubset(c_tokens) or c_tokens.issubset(q_tokens):
-                # Avoid matching single generic 2-char abbreviations unless exact
-                if len(q_tokens) == 1 and len(q_norm) <= 3 and q_norm != c_norm:
+            if q_tokens.issubset(c_tokens):
+                if len(q_tokens) == 1 and (len(q_norm) <= 3 or q_norm in cls._GENERIC_SINGLE_ALIAS_TOKENS):
+                    continue
+                return True
+            if c_tokens.issubset(q_tokens):
+                if len(c_tokens) == 1 and (
+                    len(c_norm) <= 3
+                    or c_norm in cls._GENERIC_SINGLE_ALIAS_TOKENS
+                    or c_norm in cls._SINGLE_TOKEN_MASCOTS
+                ):
+                    continue
+                if (q_tokens - c_tokens) & cls._DISALLOWED_SUBSET_EXTRA_TOKENS:
                     continue
                 return True
         return False
@@ -1269,7 +1311,7 @@ class SportsOddsOracle:
             return True
         try:
             m_dt = datetime.fromisoformat(market.end_date_iso.replace("Z", "+00:00"))
-            return abs((m_dt - e_dt).total_seconds()) <= 36 * 3600
+            return abs((m_dt - e_dt).total_seconds()) <= 24 * 3600
         except Exception:
             return True
 
@@ -1310,8 +1352,16 @@ class SportsOddsOracle:
         win_m = re.match(r"^will\s+(.+?)\s+win(?:\s+on\s+\d{4}-\d{2}-\d{2})?\??$", q, flags=re.IGNORECASE)
         if win_m:
             team_q = win_m.group(1).strip()
+            is_soccer_club_q = bool(
+                re.search(
+                    r"\b(fc|cf|sc|ac|afc|rc|rcd|cd|ud|ssc|sk|fk|sv|sg|tsv|vfb|vfl|fsv|spvgg|sbv|as|ss|sl|ca|tc|nk|gnk|bsc|club)\b",
+                    team_q.lower(),
+                )
+            )
             for g in games:
                 if not self._date_compatible(market, g["date_iso"]):
+                    continue
+                if is_soccer_club_q and g["p_draw"] <= 0.0:
                     continue
                 if self._team_matches(team_q, g["home_aliases"]):
                     p_yes = round(min(max(g["p_home"], 0.02), 0.98), 4)

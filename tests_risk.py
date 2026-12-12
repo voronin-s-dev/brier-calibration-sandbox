@@ -2534,6 +2534,79 @@ class TestRiskManagementV2(unittest.TestCase):
             ("basketball_nba", "americanfootball_nfl", "soccer_epl"),
         )
 
+    def test_sports_odds_oracle_blocks_generic_alias_and_cross_league_collisions(self) -> None:
+        """Verify generic short aliases ('Athletic', 'Jets') and club suffixes ('Newcastle United' vs 'Jets') do not collide."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+
+        oracle = SportsOddsOracle()
+        self.assertFalse(oracle._team_matches("Charlton Athletic FC", ["Athletic Club", "Athletic", "ATH"]))
+        self.assertTrue(oracle._team_matches("Charlton Athletic FC", ["Charlton Athletic", "Charlton", "CHA"]))
+        self.assertFalse(oracle._team_matches("Newcastle United Jets FC", ["New York Jets", "Jets", "NYJ"]))
+        self.assertFalse(oracle._team_matches("Newcastle United Jets FC", ["Newcastle United", "NEW"]))
+        self.assertTrue(oracle._team_matches("SG Dynamo Dresden", ["Dynamo Dresden"]))
+        self.assertTrue(oracle._team_matches("Warriors", ["Golden State Warriors"]))
+
+        fake_espn = [
+            {
+                "league": "laliga", "provider": "ESPN/DraftKings", "date_iso": "2026-12-13T15:15:00Z",
+                "home_aliases": ["Deportivo", "DEP"], "away_aliases": ["Athletic Club", "Athletic", "ATH"],
+                "p_home": 0.28, "p_away": 0.443, "p_draw": 0.277, "vig": 0.04,
+            },
+            {
+                "league": "eng_2", "provider": "ESPN/DraftKings", "date_iso": "2026-12-12T15:00:00Z",
+                "home_aliases": ["Charlton Athletic", "Charlton", "CHA"], "away_aliases": ["Swansea City", "Swansea", "SWA"],
+                "p_home": 0.316, "p_away": 0.410, "p_draw": 0.274, "vig": 0.04,
+            },
+            {
+                "league": "nfl", "provider": "ESPN/DraftKings", "date_iso": "2026-12-13T18:00:00Z",
+                "home_aliases": ["New York Jets", "Jets", "NYJ"], "away_aliases": ["Denver Broncos", "Broncos", "DEN"],
+                "p_home": 0.412, "p_away": 0.588, "p_draw": 0.0, "vig": 0.04,
+            },
+            {
+                "league": "epl", "provider": "ESPN/DraftKings", "date_iso": "2026-12-12T15:00:00Z",
+                "home_aliases": ["Ipswich Town", "IPS"], "away_aliases": ["Newcastle United", "NEW"],
+                "p_home": 0.268, "p_away": 0.464, "p_draw": 0.268, "vig": 0.04,
+            },
+            {
+                "league": "ncaab", "provider": "ESPN/DraftKings", "date_iso": "2026-12-12T22:00:00Z",
+                "home_aliases": ["Santa Clara Broncos", "SCU"], "away_aliases": ["Pacific Tigers", "PAC"],
+                "p_home": 0.72, "p_away": 0.28, "p_draw": 0.0, "vig": 0.04,
+            },
+        ]
+
+        m_charlton = MarketInfo(
+            id="910001", question="Will Charlton Athletic FC win on 2026-12-12?", slug="charlton", description="",
+            resolution_source="EFL", has_official_source=True, end_date_iso="2026-12-12T15:00:00Z",
+            hours_to_close=3.5, liquidity_usd=53000.0, volume_24h_usd=10000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.295, 0.705], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_jets = MarketInfo(
+            id="910002", question="Will Newcastle United Jets FC win on 2026-12-12?", slug="newcastle-jets", description="",
+            resolution_source="A-League", has_official_source=True, end_date_iso="2026-12-12T08:40:00Z",
+            hours_to_close=1.0, liquidity_usd=20000.0, volume_24h_usd=5000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.001, 0.999], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_santa_clara = MarketInfo(
+            id="910003", question="Will CD Santa Clara win on 2026-12-12?", slug="santa-clara", description="",
+            resolution_source="Liga Portugal", has_official_source=True, end_date_iso="2026-12-12T15:30:00Z",
+            hours_to_close=4.0, liquidity_usd=20000.0, volume_24h_usd=5000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.35, 0.65], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            res_ch = oracle.evaluate(m_charlton)
+            self.assertIsNotNone(res_ch)
+            self.assertAlmostEqual(res_ch.p_yes, 0.316, places=4)
+            self.assertIsNone(oracle.evaluate(m_jets))
+            self.assertIsNone(oracle.evaluate(m_santa_clara))
+            self.assertFalse(oracle._date_compatible(m_jets, "2026-12-13T18:00:00Z"))
+
 
 if __name__ == "__main__":
     unittest.main()
