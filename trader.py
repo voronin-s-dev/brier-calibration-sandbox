@@ -449,7 +449,7 @@ class GrokCharterPaperTrader:
                     f"TAKE PROFIT (Sweet Spot +35% Lock): Live CLOB Bid VWAP ({vwap_sell*100:.1f}%) "
                     f"secured early with +{gain_pct:.1f}% net gain"
                 )
-            elif gross_return_pct >= 0.12 or gain_pct >= 12.0:
+            elif pos["category"] != "Sports" and (gross_return_pct >= 0.12 or gain_pct >= 12.0):
                 is_take_profit = True
                 exit_reason = (
                     f"TAKE-PROFIT TRIGGERED: Net return +{max(gross_return_pct*100, gain_pct):.1f}% >= +12% "
@@ -906,8 +906,9 @@ class GrokCharterPaperTrader:
             eval_res, preloaded_yes_book = self._evaluate_market_probability(mkt)
             if eval_res is None:
                 continue
-            # Never trade live capital on generic MatureMarketConsensusOracle (+3.5% markup without external odds)
-            if eval_res.oracle_used == "MatureMarketConsensusOracle":
+            # Never trade live capital on generic MatureMarketConsensusOracle (+3.5% markup) or
+            # hardcoded SportsLopsidedNoDrawOracle without external bookmaker confirmation.
+            if eval_res.oracle_used in ("MatureMarketConsensusOracle", "SportsLopsidedNoDrawOracle"):
                 continue
 
             evaluated_count += 1

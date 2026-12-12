@@ -1994,7 +1994,7 @@ class TestRiskManagementV2(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
             cache_file = Path(tmp_dir) / "odds_cache.json"
-            oracle = SportsOddsOracle(odds_api_cache_path=cache_file)
+            oracle = SportsOddsOracle(odds_api_cache_path=cache_file, odds_api_sports=("basketball_nba",))
             with patch.dict(os.environ, {"THE_ODDS_API_KEY": "test_key_123"}), \
                  patch("oracles.fetch_standard_url", return_value=fake_payload) as mock_fetch:
                 games = oracle._fetch_odds_api_games()
@@ -2004,7 +2004,7 @@ class TestRiskManagementV2(unittest.TestCase):
                 self.assertTrue(cache_file.exists())
 
                 # New oracle instance should hit disk cache without making an HTTP call
-                oracle2 = SportsOddsOracle(odds_api_cache_path=cache_file)
+                oracle2 = SportsOddsOracle(odds_api_cache_path=cache_file, odds_api_sports=("basketball_nba",))
                 games2 = oracle2._fetch_odds_api_games()
                 self.assertEqual(mock_fetch.call_count, 1)
                 self.assertEqual(len(games2), 1)
@@ -2474,6 +2474,65 @@ class TestRiskManagementV2(unittest.TestCase):
             r3 = oracle.evaluate(m_alm)
             self.assertIsNotNone(r3)
             self.assertAlmostEqual(r3.p_yes, 0.25, places=4)
+
+    def test_sports_skips_premature_12pct_take_profit(self) -> None:
+        """Verify Sports positions do NOT exit early at +12% TP, riding winners toward +25% / 0.985."""
+        import gc
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
+            db = SimDatabase(db_path=Path(tmp_dir) / "test_sp_tp.db", initial_capital=50.0)
+            trader = GrokCharterPaperTrader(db=db, trades_txt_path=Path(tmp_dir) / "trades.txt")
+            db.open_position(
+                market_id="sp_no_tp12", question="Titans vs. Jaguars", category="Sports", side="NO",
+                token_id="tok_sp12", shares=2.5, entry_vwap=0.76, cost_usdc=1.90, current_bid=0.76,
+                p_est=0.85, entry_edge=0.09, kelly_full_pct=0.37, kelly_half_pct=0.15,
+                applied_size_pct=0.04, roundtrip_slippage_pct=0.01, official_source="TheOddsAPI/Pinnacle",
+                exit_condition="Hold", rationale="Test", end_date_iso="2026-12-15T18:00:00Z",
+            )
+            # +14.5% gain (0.76 -> 0.87) is < 0.88 sweet-spot lock and < 0.985 ceiling: must HOLD!
+            with patch("trader.fetch_market_by_id", return_value=None), \
+                 patch("trader.simulate_clob_sell_shares", return_value=(0.87, 2.175, 0.87)):
+                closed = trader.monitor_and_manage_open_positions()
+            self.assertEqual(closed, 0)
+            self.assertEqual(len(db.get_open_positions()), 1)
+            del db, trader
+            gc.collect()
+
+    def test_run_cycle_blocks_lopsided_no_draw_in_live_trading(self) -> None:
+        """Verify SportsLopsidedNoDrawOracle (hardcoded 96.5% without bookmaker odds) is blocked in live."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo, OrderBookSimulation
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
+            db = SimDatabase(db_path=Path(tmp_dir) / "test_nodraw.db", initial_capital=50.0)
+            trader = GrokCharterPaperTrader(db=db, trades_txt_path=Path(tmp_dir) / "trades.txt")
+            m_draw = MarketInfo(
+                id="m_nd_1", question="Will Real Madrid CF vs. Alaves end in a draw?", slug="rm-draw",
+                description="", resolution_source="LaLiga", has_official_source=True,
+                end_date_iso="2026-12-14T20:00:00Z", hours_to_close=15.0,
+                liquidity_usd=20000.0, volume_24h_usd=30000.0, outcomes=["Yes", "No"],
+                gamma_prices=[0.08, 0.92], clob_token_ids=["t_y", "t_n"],
+                order_min_size=1.0, tick_size=0.01, category="Sports", closed=False,
+            )
+            ob_sim = OrderBookSimulation(
+                token_id="t_n", side_label="NO", best_bid=0.91, best_ask=0.92, midpoint=0.915,
+                spread_pct=0.011, bet_usdc=1.00, shares_filled=1.087, vwap_buy_price=0.92,
+                vwap_sell_price=0.91, entry_slippage_pct=0.005, exit_slippage_pct=0.005,
+                roundtrip_slippage_pct=0.01, sufficient_depth=True, passes_slippage_limit=True,
+            )
+            with patch.object(trader.sports_odds_oracle, "evaluate", return_value=None), \
+                 patch("trader.fetch_active_markets", return_value=[m_draw]), \
+                 patch("trader.simulate_clob_buy_and_exit_check", return_value=ob_sim):
+                res = trader.run_cycle(max_markets_to_scan=10)
+            self.assertEqual(res["trades_opened"], 0)
+            self.assertEqual(len(db.get_open_positions()), 0)
+
+    def test_odds_api_targets_three_core_leagues(self) -> None:
+        """Verify default SportsOddsOracle targets NBA, NFL, and EPL instead of /upcoming/odds."""
+        from oracles import SportsOddsOracle
+        self.assertEqual(
+            SportsOddsOracle.ODDS_API_SPORTS,
+            ("basketball_nba", "americanfootball_nfl", "soccer_epl"),
+        )
 
 
 if __name__ == "__main__":

@@ -966,18 +966,22 @@ class SportsOddsOracle:
         ("ned_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.2/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
-        "basketball_nba", "americanfootball_nfl", "icehockey_nhl",
-        "soccer_epl", "soccer_spain_la_liga", "soccer_germany_bundesliga",
-        "soccer_italy_serie_a", "soccer_france_ligue_one", "soccer_uefa_champs_league",
+        "basketball_nba", "americanfootball_nfl", "soccer_epl",
     )
 
-    def __init__(self, cache_ttl_sec: int = 600, odds_api_cache_path: Optional[Path] = None) -> None:
+    def __init__(
+        self,
+        cache_ttl_sec: int = 600,
+        odds_api_cache_path: Optional[Path] = None,
+        odds_api_sports: Optional[Tuple[str, ...]] = None,
+    ) -> None:
         self.cache_ttl_sec = cache_ttl_sec
         self._espn_cache: Tuple[float, List[Dict[str, Any]]] = (0.0, [])
         self._odds_api_cache: Tuple[float, List[Dict[str, Any]]] = (0.0, [])
         self._odds_api_cache_path = odds_api_cache_path or (
             Path(__file__).resolve().parent / "data" / "odds_api_cache.json"
         )
+        self.odds_api_sports = odds_api_sports if odds_api_sports is not None else self.ODDS_API_SPORTS
 
     @staticmethod
     def american_to_prob(odds_val: Any) -> Optional[float]:
@@ -1169,7 +1173,7 @@ class SportsOddsOracle:
             return []
         now = time.time()
         now_dt = datetime.now(timezone.utc)
-        ttl_sec = 7200  # 2h disk+memory TTL -> ~12 calls/day (~360/mo, within 500/mo free tier)
+        ttl_sec = 16200  # 4.5h disk+memory TTL across 3 leagues -> ~480 calls/mo (within 500/mo free tier)
         if self._odds_api_cache[1] and (now - self._odds_api_cache[0]) < ttl_sec:
             return [g for g in self._odds_api_cache[1] if self._is_pregame_iso(str(g.get("date_iso") or ""), now_dt)]
         if self._odds_api_cache_path.exists():
@@ -1181,16 +1185,19 @@ class SportsOddsOracle:
             except Exception:
                 pass
 
-        # Single /upcoming/odds call across all sports (1 credit total instead of 1 per league)
-        url = (
-            "https://api.the-odds-api.com/v4/sports/upcoming/odds/"
-            f"?apiKey={urllib.parse.quote(api_key)}&regions=eu&markets=h2h"
-            "&bookmakers=pinnacle,betfair_ex_eu&oddsFormat=decimal"
-        )
+        # Fetch targeted high-volume Polymarket leagues (NBA, NFL, EPL) instead of /upcoming/odds
+        # so matches 6-24h out get sharp Pinnacle/Betfair lines.
         games: List[Dict[str, Any]] = []
-        try:
-            events = fetch_standard_url(url, timeout=8.0, as_json=True)
-            if isinstance(events, list):
+        for sport_key in self.odds_api_sports:
+            url = (
+                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+                f"?apiKey={urllib.parse.quote(api_key)}&regions=eu&markets=h2h"
+                "&bookmakers=pinnacle,betfair_ex_eu&oddsFormat=decimal"
+            )
+            try:
+                events = fetch_standard_url(url, timeout=8.0, as_json=True)
+                if not isinstance(events, list):
+                    continue
                 for ev in events:
                     commence_str = str(ev.get("commence_time") or "")
                     if not self._is_pregame_iso(commence_str, now_dt):
@@ -1217,7 +1224,7 @@ class SportsOddsOracle:
                         continue
                     p_draw = probs.get("Draw", 0.0) / tot
                     games.append({
-                        "league": str(ev.get("sport_key") or "upcoming"),
+                        "league": str(ev.get("sport_key") or sport_key),
                         "provider": f"TheOddsAPI/{bm.get('title', 'Sharp')}",
                         "date_iso": commence_str,
                         "home_aliases": [home],
@@ -1227,8 +1234,8 @@ class SportsOddsOracle:
                         "p_draw": p_draw,
                         "vig": tot - 1.0,
                     })
-        except Exception:
-            pass
+            except Exception:
+                continue
 
         if games:
             self._odds_api_cache = (now, games)
