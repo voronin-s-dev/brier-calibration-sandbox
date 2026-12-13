@@ -675,7 +675,7 @@ class TestRiskManagementV2(unittest.TestCase):
         import tempfile
         from unittest.mock import patch, MagicMock
 
-        with tempfile.TemporaryDirectory() as tmpdir:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
             test_cache = Path(tmpdir) / "notified_alerts_cache.json"
             
             with patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "mock_token", "ALLOWED_CHAT_ID": "123", "TESTING": "0"}):
@@ -788,7 +788,7 @@ class TestRiskManagementV2(unittest.TestCase):
         import tempfile
         from unittest.mock import patch
 
-        with tempfile.TemporaryDirectory() as tmpdir:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
             test_state = Path(tmpdir) / "notified_exits.json"
             captured_messages = []
             with patch("telegram_notify.send_telegram_alert") as mock_alert:
@@ -2606,6 +2606,61 @@ class TestRiskManagementV2(unittest.TestCase):
             self.assertIsNone(oracle.evaluate(m_jets))
             self.assertIsNone(oracle.evaluate(m_santa_clara))
             self.assertFalse(oracle._date_compatible(m_jets, "2026-12-13T18:00:00Z"))
+
+    def test_extra_soccer_leagues_halftime_guard_and_partition_tweet_filter(self) -> None:
+        """Verify bel_1/aut_1/gre_1/mex_1 ESPN endpoints, halftime draw guard, and tweet trap filtering in partition_markets."""
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle, HighConvictionFactOracle
+        import tempfile
+        from pathlib import Path
+        from database import SimDatabase
+
+        oracle = SportsOddsOracle()
+        leagues = {lg for lg, _ in oracle.ESPN_ENDPOINTS}
+        self.assertTrue({"bel_1", "aut_1", "gre_1", "mex_1"}.issubset(leagues))
+
+        fake_espn = [{
+            "league": "gre_1", "provider": "ESPN/DraftKings", "date_iso": "2026-12-13T15:00Z",
+            "home_aliases": ["Atromitos"], "away_aliases": ["Olympiacos"],
+            "p_home": 0.12, "p_away": 0.69, "p_draw": 0.19, "vig": 0.05,
+        }]
+        m_oly = MarketInfo(
+            id="920001", question="Will Olympiacos Piraeus win on 2026-12-13?", slug="oly-win", description="",
+            resolution_source="Greek Super League", has_official_source=True, end_date_iso="2026-12-13T15:00:00Z",
+            hours_to_close=4.0, liquidity_usd=18000.0, volume_24h_usd=5000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.685, 0.315], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        m_ht = MarketInfo(
+            id="920002", question="FK Jablonec vs. Bohemians Praha 1905: Draw at halftime?", slug="ht-draw", description="",
+            resolution_source="Czech First League", has_official_source=True, end_date_iso="2026-12-13T14:00:00Z",
+            hours_to_close=3.0, liquidity_usd=32000.0, volume_24h_usd=8000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.10, 0.90], clob_token_ids=["3", "4"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        with patch.object(oracle, "_fetch_odds_api_games", return_value=[]), \
+             patch.object(oracle, "_fetch_espn_games", return_value=fake_espn):
+            res_oly = oracle.evaluate(m_oly)
+            self.assertIsNotNone(res_oly)
+            self.assertAlmostEqual(res_oly.p_yes, 0.69, places=4)
+            self.assertIsNone(oracle.evaluate(m_ht))
+
+        fact = HighConvictionFactOracle()
+        self.assertIsNone(fact.evaluate(m_ht))
+
+        m_tweets = MarketInfo(
+            id="920003", question="Will Elon Musk post 300-319 tweets from December 8 to December 15, 2026?",
+            slug="elon-tweets", description="", resolution_source="X", has_official_source=True,
+            end_date_iso="2026-12-15T17:00:00Z", hours_to_close=54.0, liquidity_usd=26000.0, volume_24h_usd=10000.0,
+            outcomes=["Yes", "No"], gamma_prices=[0.255, 0.745], clob_token_ids=["5", "6"],
+            order_min_size=1.0, tick_size=0.01, category="Geopolitics",
+        )
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            db = SimDatabase(db_path=Path(tmpdir) / "test.db")
+            trader = GrokCharterPaperTrader(db=db, trades_txt_path=Path(tmpdir) / "trades.txt")
+            active, _ = trader.partition_markets([m_oly, m_tweets], set(), set(), "Sports,Geopolitics", 5000.0)
+            self.assertEqual([m.id for m in active], ["920001"])
 
 
 if __name__ == "__main__":

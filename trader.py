@@ -671,7 +671,7 @@ class GrokCharterPaperTrader:
             if "ALL" in allowed_cats or m.category.upper() in allowed_cats:
                 liq_threshold = 400.0 if m.category == "Weather" else min_liq
                 if m.liquidity_usd >= liq_threshold and m.id not in open_real_market_ids:
-                    if not self.is_entertainment_or_meme_trap(m.question):
+                    if not self.is_entertainment_or_meme_trap(m.question) and not self.is_social_mention_count_trap(m.question):
                         active_candidates.append(m)
             else:
                 shadow_liq = 400.0 if m.category == "Weather" else 1500.0

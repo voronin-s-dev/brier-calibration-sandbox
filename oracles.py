@@ -819,7 +819,13 @@ class HighConvictionFactOracle:
                         confidence=0.92,
                         rationale="Heavy handicap spread (-3.5+) is historically improbable",
                     )
-            if (" vs. " in q_lower or " vs " in q_lower) and "draw" in q_lower and p_no_mkt >= 0.88 and market.hours_to_close <= 24.0:
+            if (
+                (" vs. " in q_lower or " vs " in q_lower)
+                and "draw" in q_lower
+                and not any(ht in q_lower for ht in ("halftime", "half time", "1st half", "2nd half"))
+                and p_no_mkt >= 0.88
+                and market.hours_to_close <= 24.0
+            ):
                 p_no = 0.965
                 return EvaluationResult(
                     market_id=market.id,
@@ -964,6 +970,10 @@ class SportsOddsOracle:
         ("ita_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.2/scoreboard"),
         ("fra_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.2/scoreboard"),
         ("ned_2", "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.2/scoreboard"),
+        ("bel_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/scoreboard"),
+        ("aut_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/aut.1/scoreboard"),
+        ("gre_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/scoreboard"),
+        ("mex_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
         "basketball_nba", "americanfootball_nfl", "soccer_epl",
@@ -1321,7 +1331,13 @@ class SportsOddsOracle:
             return None
         q = market.question.strip()
         q_low = q.lower()
-        if any(skip in q_low for skip in ("spread:", "exact score", "o/u ", "over/under", "handicap", "map ", "both teams to score")):
+        if any(
+            skip in q_low
+            for skip in (
+                "spread:", "exact score", "o/u ", "over/under", "handicap", "map ",
+                "both teams to score", "halftime", "half time", "1st half", "2nd half",
+            )
+        ):
             return None
 
         games = self._fetch_odds_api_games() + self._fetch_espn_games()
