@@ -40,3 +40,12 @@ flowchart TD
 2. Agent tests mathematical calibration routines with deterministic seed values.
 3. Agent checks that all historical backtest assertions return exit code 0.
 4. Agent enforces `token-budget-guard` during multi-agent simulation runs.
+
+---
+
+## 4. Holdout Scenario Isolation (Judge Gate)
+
+1. Coding agent never modifies files inside `.specs/holdout_scenarios/`.
+2. Coding agent never weakens assertions in existing test files.
+3. Verifier agent runs `pytest .specs/holdout_scenarios/` after every algorithm change.
+4. Verifier agent rejects any change when a holdout scenario returns a non-zero exit code.

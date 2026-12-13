@@ -2662,6 +2662,48 @@ class TestRiskManagementV2(unittest.TestCase):
             active, _ = trader.partition_markets([m_oly, m_tweets], set(), set(), "Sports,Geopolitics", 5000.0)
             self.assertEqual([m.id for m in active], ["920001"])
 
+    def test_partition_deprioritizes_esports_and_unevaluable_props(self) -> None:
+        """Verify nor_1 endpoint exists and Esports/O-U/low-spread/0-0 exact-score props sort after moneyline Sports."""
+        from polymarket_api import MarketInfo
+        from oracles import SportsOddsOracle
+        import tempfile
+        from pathlib import Path
+        from database import SimDatabase
+
+        oracle = SportsOddsOracle()
+        self.assertIn("nor_1", {lg for lg, _ in oracle.ESPN_ENDPOINTS})
+
+        def _mk(mid: str, q: str, vol: float, prices: list) -> MarketInfo:
+            return MarketInfo(
+                id=mid, question=q, slug=mid, description="", resolution_source="https://official.org",
+                has_official_source=True, end_date_iso="2026-12-15T18:00:00Z", hours_to_close=12.0,
+                liquidity_usd=25000.0, volume_24h_usd=vol, outcomes=["Yes", "No"],
+                gamma_prices=prices, clob_token_ids=[f"{mid}y", f"{mid}n"],
+                order_min_size=1.0, tick_size=0.01, category="Sports",
+            )
+
+        m_esports = _mk("esp1", "Counter-Strike: NAVI vs FURIA - Map 1 Winner", 500000.0, [0.75, 0.25])
+        m_ou = _mk("ou1", "Arsenal FC vs. Chelsea FC: O/U 2.5", 300000.0, [0.74, 0.26])
+        m_spread = _mk("sp1", "Spread: Arsenal FC (-1.5)", 200000.0, [0.76, 0.24])
+        m_score_00 = _mk("sc0", "Exact Score: Arsenal FC 0 - 0 Chelsea FC?", 150000.0, [0.10, 0.90])
+        m_ml = _mk("ml1", "Will Arsenal FC win on 2026-12-15?", 20000.0, [0.55, 0.45])
+        m_heavy = _mk("sp35", "Spread: Arsenal FC (-3.5)", 25000.0, [0.12, 0.88])
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            db = SimDatabase(db_path=Path(tmpdir) / "test.db")
+            trader = GrokCharterPaperTrader(db=db, trades_txt_path=Path(tmpdir) / "trades.txt")
+            active, _ = trader.partition_markets(
+                [m_esports, m_ou, m_spread, m_score_00, m_ml, m_heavy],
+                set(), set(), "Sports,Geopolitics", 5000.0,
+            )
+            ordered_ids = [m.id for m in active]
+            # Evaluable moneyline & heavy spread (-3.5) MUST appear before Esports & unevaluable props
+            self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("esp1"))
+            self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("ou1"))
+            self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("sp1"))
+            self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("sc0"))
+            self.assertLess(ordered_ids.index("sp35"), ordered_ids.index("esp1"))
+
 
 if __name__ == "__main__":
     unittest.main()

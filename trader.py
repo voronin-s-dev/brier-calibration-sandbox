@@ -678,10 +678,38 @@ class GrokCharterPaperTrader:
                 if m.liquidity_usd >= shadow_liq and m.id not in open_shadow_market_ids:
                     shadow_candidates.append(m)
 
+        def _is_unevaluable_sports_slot(m: MarketInfo) -> bool:
+            if m.category != "Sports":
+                return False
+            if is_esports_market(m):
+                return True
+            q_low = (m.question or "").lower()
+            if any(
+                k in q_low
+                for k in (
+                    "o/u ", "over/under", "both teams to score",
+                    "halftime", "half time", "1st half", "2nd half",
+                    "map ", "handicap",
+                )
+            ):
+                return True
+            if "spread:" in q_low and "-3.5" not in q_low and "-4.5" not in q_low:
+                return True
+            if "exact score" in q_low:
+                score_m = re.search(r"(\d+)\s*-\s*(\d+)", q_low)
+                if score_m:
+                    g1, g2 = int(score_m.group(1)), int(score_m.group(2))
+                    if (g1 + g2 < 5) and (g1 < 4 and g2 < 4):
+                        return True
+            return False
+
         def _priority_key(m: MarketInfo) -> Tuple[int, float]:
             # Tier 0: Value sweet spot [0.70, 0.80) (high payoff +25%..+43%, prioritized)
             # Tier 1: Proven high-winrate core [0.80, 0.87] (89.5% WR, reachable +12% TP)
             # Tier 2: Outside profitable corridor [0.70, 0.87]
+            # Tier 3: Esports & unevaluable Sports props so they don't crowd out the [:50] slice
+            if _is_unevaluable_sports_slot(m):
+                return (3, -m.volume_24h_usd)
             prices = m.gamma_prices or []
             tier = 2
             for p in prices:

@@ -974,6 +974,7 @@ class SportsOddsOracle:
         ("aut_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/aut.1/scoreboard"),
         ("gre_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/scoreboard"),
         ("mex_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard"),
+        ("nor_1", "https://site.api.espn.com/apis/site/v2/sports/soccer/nor.1/scoreboard"),
     )
     ODDS_API_SPORTS: Tuple[str, ...] = (
         "basketball_nba", "americanfootball_nfl", "soccer_epl",
