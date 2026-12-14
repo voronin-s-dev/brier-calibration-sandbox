@@ -77,7 +77,7 @@
       <div class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;padding:6px 12px;font-size:13px;">
         STATUS: ACTIVE DEMO ACCOUNT
       </div>
-      <div class="metric-sub">Обновлено: 2026-12-14 17:31:15 UTC</div>
+      <div class="metric-sub">Обновлено: 2026-12-14 17:40:18 UTC</div>
     </div>
   </div>
 
@@ -86,22 +86,22 @@
   <div class="grid">
     <div class="card">
       <div class="metric-label">Текущий капитал (Equity)</div>
-      <div class="metric-val">$23.98 <span style="font-size:15px" class="neg">(-26.02$ / -52.04%)</span></div>
+      <div class="metric-val">$23.97 <span style="font-size:15px" class="neg">(-26.03$ / -52.07%)</span></div>
       <div class="metric-sub">Старт: $50.00 USDC (Оценка по Bid стакана!)</div>
     </div>
     <div class="card">
       <div class="metric-label">Свободный кэш / В позициях</div>
-      <div class="metric-val">$23.98 <span class="muted" style="font-size:16px">/ $0.00</span></div>
-      <div class="metric-sub">Открыто позиций: 0 из 8 (макс 8% банка)</div>
+      <div class="metric-val">$22.82 <span class="muted" style="font-size:16px">/ $1.14</span></div>
+      <div class="metric-sub">Открыто позиций: 1 из 8 (макс 8% банка)</div>
     </div>
     <div class="card">
       <div class="metric-label">Цель подписки ($60 / мес)</div>
-      <div class="metric-val">$-26.02 <span class="muted" style="font-size:16px">/ $60.00</span></div>
+      <div class="metric-val">$-26.03 <span class="muted" style="font-size:16px">/ $60.00</span></div>
       <div class="metric-sub">Прогресс окупаемости: 0.0%</div>
     </div>
     <div class="card">
       <div class="metric-label">Просадка от пика (Drawdown)</div>
-      <div class="metric-val neg">38.96% <span class="muted" style="font-size:15px">(Макс: 39.80%)</span></div>
+      <div class="metric-val neg">39.00% <span class="muted" style="font-size:15px">(Макс: 39.80%)</span></div>
       <div class="metric-sub">Пик: $39.29 | Лимит остановки: 40.0%</div>
     </div>
     <div class="card">
@@ -182,7 +182,7 @@
     </tbody>
   </table>
 
-  <h2>📂 Открытые виртуальные позиции (0 / 8)</h2>
+  <h2>📂 Открытые виртуальные позиции (1 / 8)</h2>
   <table>
     <thead>
       <tr>
@@ -192,7 +192,21 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td colspan="11" class="empty">Нет открытых позиций</td></tr>
+      
+        <tr>
+            <td>#247</td>
+            <td><strong>Wizards vs. Celtics</strong><br><small class="muted">TheOddsAPI/Pinnacle de-vigged Wizards 24.6% vs Celtics 75.4%</small></td>
+            <td><span class="badge cat-sports">Sports</span></td>
+            <td><span class="side-no">NO</span></td>
+            <td>1.61</td>
+            <td>$0.7200</td>
+            <td>$0.7100</td>
+            <td><strong>75.4%</strong> <small>(+3.4pp)</small></td>
+            <td>$1.16 <small>(4.8%)</small></td>
+            <td class="neg">$-0.02</td>
+            <td><small>Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP &gt;= 0.985), or Stop-Loss &lt;= 0.432 if P_est &lt;= 70%</small></td>
+        </tr>
+        
     </tbody>
   </table>
 
@@ -207,6 +221,19 @@
     </thead>
     <tbody>
       
+        <tr class="exec-row">
+            <td>Wizards vs. Celtics<br><small class="muted">TheOddsAPI/Pinnacle de-vigged Wizards 24.6% vs Celtics 75.4%</small></td>
+            <td><span class="badge cat-sports">Sports</span></td>
+            <td>NO</td>
+            <td>75.4%</td>
+            <td>72.0%</td>
+            <td class="muted">+3.4 п.п.</td>
+            <td class="pos">1.00%</td>
+            <td>$102,401</td>
+            <td>6.8h</td>
+            <td><strong>EXECUTED BUY #247 ($1.16 @ 0.7200)</strong></td>
+        </tr>
+        
         <tr class="exec-row">
             <td>Will FC Bayern München vs. SK Slavia Praha end in a draw?<br><small class="muted">Lopsided match no-draw consensus with 14.4h left</small></td>
             <td><span class="badge cat-sports">Sports</span></td>
@@ -519,29 +546,11 @@
             <td><strong>REJECTED: Contract price $0.032 outside sweet spot [$0.70, $0.92]</strong></td>
         </tr>
         
-        <tr class="">
-            <td>Will ADO Den Haag win on 2026-12-06?<br><small class="muted">ESPN/DraftKings de-vigged ADO Den Haag win 87.2% (vig 4.1%)</small></td>
-            <td><span class="badge cat-sports">Sports</span></td>
-            <td>YES</td>
-            <td>87.2%</td>
-            <td>3.9%</td>
-            <td class="pos">+83.3 п.п.</td>
-            <td class="neg">3.30%</td>
-            <td>$9,229</td>
-            <td>3.7h</td>
-            <td><strong>REJECTED: Contract price $0.039 outside sweet spot [$0.70, $0.92]</strong></td>
-        </tr>
-        
     </tbody>
   </table>
 
   <h2>📜 Лог сделок и циклов (trades.txt)</h2>
-  <pre class="log-box">98 (DD=38.96%)
-[2026-12-14 04:40:04 UTC] [CYCLE #5819 SUMMARY] Scanned=800 | PassedFilter=39 | Evaluated=20 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
-[2026-12-14 04:49:06 UTC] [CYCLE #5820 SUMMARY] Scanned=756 | PassedFilter=38 | Evaluated=20 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
-[2026-12-14 05:01:10 UTC] [CYCLE #5821 SUMMARY] Scanned=780 | PassedFilter=32 | Evaluated=15 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
-[2026-12-14 05:10:17 UTC] [CYCLE #5822 SUMMARY] Scanned=800 | PassedFilter=36 | Evaluated=15 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
-[2026-12-14 05:19:20 UTC] [CYCLE #5823 SUMMARY] Scanned=755 | PassedFilter=38 | Evaluated=17 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
+  <pre class="log-box">r=38 | Evaluated=17 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 05:30:57 UTC] [CYCLE #5824 SUMMARY] Scanned=800 | PassedFilter=39 | Evaluated=17 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 05:40:05 UTC] [CYCLE #5825 SUMMARY] Scanned=794 | PassedFilter=44 | Evaluated=18 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 05:49:08 UTC] [CYCLE #5826 SUMMARY] Scanned=793 | PassedFilter=43 | Evaluated=17 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
@@ -618,6 +627,16 @@
 [2026-12-14 17:10:24 UTC] [CYCLE #5897 SUMMARY] Scanned=797 | PassedFilter=50 | Evaluated=33 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 17:19:26 UTC] [CYCLE #5898 SUMMARY] Scanned=771 | PassedFilter=50 | Evaluated=33 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 17:31:07 UTC] [CYCLE #5899 SUMMARY] Scanned=796 | PassedFilter=50 | Evaluated=34 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
+[2026-12-14 17:40:17 UTC] [OPEN TRADE #247] Wizards vs. Celtics
+  Категория: Sports | Сторона: NO | Источник: TheOddsAPI/Pinnacle
+  Оценка бота: 75.4% vs Рынок (Ask VWAP): 72.0% (Перекос/Edge: +3.4 п.п.)
+  Стакан CLOB: BestBid=0.710, BestAsk=0.720, Проскальзывание входа/выхода=1.00% (&lt;= 3.0%)
+  Келли: Полный=12.1%, Четверть(0.25x)=4.8% -&gt; Применён=4.8% банка
+  Размер сделки: $1.16 USDC (1.61 shares @ $0.7200)
+  Условие выхода: Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP &gt;= 0.985), or Stop-Loss &lt;= 0.432 if P_est &lt;= 70%
+  Причина: TheOddsAPI/Pinnacle de-vigged Wizards 24.6% vs Celtics 75.4%
+
+[2026-12-14 17:40:17 UTC] [CYCLE #5900 SUMMARY] Scanned=792 | PassedFilter=50 | Evaluated=34 | Edges(&gt;=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$22.82 | Equity=$23.97 (DD=39.00%)
 </pre>
 </body>
 </html>

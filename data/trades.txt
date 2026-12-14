@@ -11542,3 +11542,13 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-12-14 17:10:24 UTC] [CYCLE #5897 SUMMARY] Scanned=797 | PassedFilter=50 | Evaluated=33 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 17:19:26 UTC] [CYCLE #5898 SUMMARY] Scanned=771 | PassedFilter=50 | Evaluated=33 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
 [2026-12-14 17:31:07 UTC] [CYCLE #5899 SUMMARY] Scanned=796 | PassedFilter=50 | Evaluated=34 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.98 | Equity=$23.98 (DD=38.96%)
+[2026-12-14 17:40:17 UTC] [OPEN TRADE #247] Wizards vs. Celtics
+  Категория: Sports | Сторона: NO | Источник: TheOddsAPI/Pinnacle
+  Оценка бота: 75.4% vs Рынок (Ask VWAP): 72.0% (Перекос/Edge: +3.4 п.п.)
+  Стакан CLOB: BestBid=0.710, BestAsk=0.720, Проскальзывание входа/выхода=1.00% (<= 3.0%)
+  Келли: Полный=12.1%, Четверть(0.25x)=4.8% -> Применён=4.8% банка
+  Размер сделки: $1.16 USDC (1.61 shares @ $0.7200)
+  Условие выхода: Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP >= 0.985), or Stop-Loss <= 0.432 if P_est <= 70%
+  Причина: TheOddsAPI/Pinnacle de-vigged Wizards 24.6% vs Celtics 75.4%
+
+[2026-12-14 17:40:17 UTC] [CYCLE #5900 SUMMARY] Scanned=792 | PassedFilter=50 | Evaluated=34 | Edges(>=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$22.82 | Equity=$23.97 (DD=39.00%)
