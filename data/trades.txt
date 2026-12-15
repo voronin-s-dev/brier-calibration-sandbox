@@ -11600,3 +11600,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
   Shares: 1.61 | Entry VWAP: 0.7200 -> Exit Bid VWAP: 0.9100
   Proceeds: $1.47 | Realized PnL: $+0.31 USDC | Reason: TAKE PROFIT (Sweet Spot +25% Lock): Live CLOB Bid VWAP (91.0%) secured early with +26.4% net gain
 [2026-12-15 01:10:29 UTC] [CYCLE #5945 SUMMARY] Scanned=795 | PassedFilter=22 | Evaluated=7 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
+[2026-12-15 01:19:33 UTC] [CYCLE #5946 SUMMARY] Scanned=796 | PassedFilter=20 | Evaluated=7 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
