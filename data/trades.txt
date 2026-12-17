@@ -12003,3 +12003,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-12-17 16:51:57 UTC] [CYCLE #6346 SUMMARY] Scanned=790 | PassedFilter=50 | Evaluated=30 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-17 17:01:07 UTC] [CYCLE #6347 SUMMARY] Scanned=785 | PassedFilter=50 | Evaluated=31 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-17 17:10:10 UTC] [CYCLE #6348 SUMMARY] Scanned=791 | PassedFilter=50 | Evaluated=32 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
+[2026-12-17 17:10:41 UTC] [CYCLE #6349 SUMMARY] Scanned=792 | PassedFilter=50 | Evaluated=32 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
