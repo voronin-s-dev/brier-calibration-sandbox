@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-18 12:46:59 UTC`
+**Обновлено:** `2026-12-18 12:47:23 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,7 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `5.00%` | REJECTED: Net EV edge -0.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 5.00%) |
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `4.00%` | REJECTED: Net EV edge +0.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 4.00%) |
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `1.00%` | REJECTED: Contract price $0.930 outside sweet spot [$0.70, $0.92] |
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `3.00%` | REJECTED: Net EV edge +1.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 3.00%) |
@@ -51,4 +52,3 @@
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.7%` | `+64.8 п.п.` | `3.20%` | REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag win on 2026-12-06? | Sports | YES | `87.2%` | `1.9%` | `+85.3 п.п.` | `1.56%` | REJECTED: Contract price $0.019 outside sweet spot [$0.70, $0.92] |
 | Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.6%` | `+64.9 п.п.` | `3.37%` | REJECTED: Contract price $0.056 outside sweet spot [$0.70, $0.92] |
-| Will ADO Den Haag vs. SBV Excelsior end in a draw? | Sports | NO | `70.5%` | `5.7%` | `+64.8 п.п.` | `3.18%` | REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92] |
