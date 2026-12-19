@@ -12339,3 +12339,7 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-12-19 18:16:53 UTC] [CYCLE #6673 SUMMARY] Scanned=792 | PassedFilter=50 | Evaluated=26 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.29 | Equity=$24.09 (DD=38.68%)
 [2026-12-19 18:25:55 UTC] [CYCLE #6674 SUMMARY] Scanned=788 | PassedFilter=50 | Evaluated=24 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.29 | Equity=$24.11 (DD=38.63%)
 [2026-12-19 18:30:34 UTC] [CYCLE #6675 SUMMARY] Scanned=794 | PassedFilter=50 | Evaluated=21 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$23.29 | Equity=$24.11 (DD=38.63%)
+[EXIT] #248 | Spread: RB Leipzig (-3.5) (NO)
+  Shares: 1.09 | Entry VWAP: 0.9200 -> Exit Bid VWAP: 0.6800
+  Proceeds: $0.74 | Realized PnL: $-0.26 USDC | Reason: STOP-LOSS TRIGGERED: Price dropped to $0.680 (-26.1% from entry $0.920, P_est=97.5%)
+[2026-12-19 18:39:46 UTC] [CYCLE #6676 SUMMARY] Scanned=790 | PassedFilter=50 | Evaluated=22 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$24.03 | Equity=$24.03 (DD=38.85%)
