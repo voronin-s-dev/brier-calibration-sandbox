@@ -12343,3 +12343,4 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
   Shares: 1.09 | Entry VWAP: 0.9200 -> Exit Bid VWAP: 0.6800
   Proceeds: $0.74 | Realized PnL: $-0.26 USDC | Reason: STOP-LOSS TRIGGERED: Price dropped to $0.680 (-26.1% from entry $0.920, P_est=97.5%)
 [2026-12-19 18:39:46 UTC] [CYCLE #6676 SUMMARY] Scanned=790 | PassedFilter=50 | Evaluated=22 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=1 | Cash=$24.03 | Equity=$24.03 (DD=38.85%)
+[2026-12-19 18:48:49 UTC] [CYCLE #6677 SUMMARY] Scanned=789 | PassedFilter=50 | Evaluated=21 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.03 | Equity=$24.03 (DD=38.85%)
