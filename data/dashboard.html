@@ -77,7 +77,7 @@
       <div class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;padding:6px 12px;font-size:13px;">
         STATUS: ACTIVE DEMO ACCOUNT
       </div>
-      <div class="metric-sub">Обновлено: 2026-12-19 04:49:08 UTC</div>
+      <div class="metric-sub">Обновлено: 2026-12-19 05:00:51 UTC</div>
     </div>
   </div>
 
@@ -86,22 +86,22 @@
   <div class="grid">
     <div class="card">
       <div class="metric-label">Текущий капитал (Equity)</div>
-      <div class="metric-val">$24.29 <span style="font-size:15px" class="neg">(-25.71$ / -51.42%)</span></div>
+      <div class="metric-val">$24.28 <span style="font-size:15px" class="neg">(-25.72$ / -51.45%)</span></div>
       <div class="metric-sub">Старт: $50.00 USDC (Оценка по Bid стакана!)</div>
     </div>
     <div class="card">
       <div class="metric-label">Свободный кэш / В позициях</div>
-      <div class="metric-val">$24.29 <span class="muted" style="font-size:16px">/ $0.00</span></div>
-      <div class="metric-sub">Открыто позиций: 0 из 8 (макс 8% банка)</div>
+      <div class="metric-val">$23.29 <span class="muted" style="font-size:16px">/ $0.99</span></div>
+      <div class="metric-sub">Открыто позиций: 1 из 8 (макс 8% банка)</div>
     </div>
     <div class="card">
       <div class="metric-label">Цель подписки ($60 / мес)</div>
-      <div class="metric-val">$-25.71 <span class="muted" style="font-size:16px">/ $60.00</span></div>
+      <div class="metric-val">$-25.72 <span class="muted" style="font-size:16px">/ $60.00</span></div>
       <div class="metric-sub">Прогресс окупаемости: 0.0%</div>
     </div>
     <div class="card">
       <div class="metric-label">Просадка от пика (Drawdown)</div>
-      <div class="metric-val neg">38.18% <span class="muted" style="font-size:15px">(Макс: 39.80%)</span></div>
+      <div class="metric-val neg">38.21% <span class="muted" style="font-size:15px">(Макс: 39.80%)</span></div>
       <div class="metric-sub">Пик: $39.29 | Лимит остановки: 40.0%</div>
     </div>
     <div class="card">
@@ -182,7 +182,7 @@
     </tbody>
   </table>
 
-  <h2>📂 Открытые виртуальные позиции (0 / 8)</h2>
+  <h2>📂 Открытые виртуальные позиции (1 / 8)</h2>
   <table>
     <thead>
       <tr>
@@ -192,7 +192,21 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td colspan="11" class="empty">Нет открытых позиций</td></tr>
+      
+        <tr>
+            <td>#248</td>
+            <td><strong>Spread: RB Leipzig (-3.5)</strong><br><small class="muted">Heavy handicap spread (-3.5+) is historically improbable</small></td>
+            <td><span class="badge cat-sports">Sports</span></td>
+            <td><span class="side-no">NO</span></td>
+            <td>1.09</td>
+            <td>$0.9200</td>
+            <td>$0.9100</td>
+            <td><strong>97.5%</strong> <small>(+5.5pp)</small></td>
+            <td>$1.00 <small>(4.1%)</small></td>
+            <td class="neg">$-0.01</td>
+            <td><small>Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP &gt;= 0.985), or Stop-Loss &lt;= 0.552 if P_est &lt;= 70%</small></td>
+        </tr>
+        
     </tbody>
   </table>
 
@@ -207,6 +221,19 @@
     </thead>
     <tbody>
       
+        <tr class="exec-row">
+            <td>Spread: RB Leipzig (-3.5)<br><small class="muted">Heavy handicap spread (-3.5+) is historically improbable</small></td>
+            <td><span class="badge cat-sports">Sports</span></td>
+            <td>NO</td>
+            <td>97.5%</td>
+            <td>92.0%</td>
+            <td class="muted">+5.5 п.п.</td>
+            <td class="pos">1.00%</td>
+            <td>$9,118</td>
+            <td>12.5h</td>
+            <td><strong>EXECUTED BUY #248 ($1.00 @ 0.9200)</strong></td>
+        </tr>
+        
         <tr class="">
             <td>Spread: FC Bayern München (-4.5)<br><small class="muted">Heavy handicap spread (-3.5+) is historically improbable</small></td>
             <td><span class="badge cat-sports">Sports</span></td>
@@ -519,29 +546,11 @@
             <td><strong>REJECTED: Contract price $0.057 outside sweet spot [$0.70, $0.92]</strong></td>
         </tr>
         
-        <tr class="">
-            <td>Will ADO Den Haag win on 2026-12-06?<br><small class="muted">ESPN/DraftKings de-vigged ADO Den Haag win 87.2% (vig 4.1%)</small></td>
-            <td><span class="badge cat-sports">Sports</span></td>
-            <td>YES</td>
-            <td>87.2%</td>
-            <td>1.9%</td>
-            <td class="pos">+85.3 п.п.</td>
-            <td class="pos">1.56%</td>
-            <td>$45,853</td>
-            <td>2.4h</td>
-            <td><strong>REJECTED: Contract price $0.019 outside sweet spot [$0.70, $0.92]</strong></td>
-        </tr>
-        
     </tbody>
   </table>
 
   <h2>📜 Лог сделок и циклов (trades.txt)</h2>
-  <pre class="log-box">29 (DD=38.18%)
-[2026-12-18 16:48:53 UTC] [CYCLE #6504 SUMMARY] Scanned=790 | PassedFilter=50 | Evaluated=42 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
-[2026-12-18 17:01:08 UTC] [CYCLE #6505 SUMMARY] Scanned=791 | PassedFilter=50 | Evaluated=42 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
-[2026-12-18 17:10:19 UTC] [CYCLE #6506 SUMMARY] Scanned=794 | PassedFilter=50 | Evaluated=42 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
-[2026-12-18 17:19:22 UTC] [CYCLE #6507 SUMMARY] Scanned=779 | PassedFilter=50 | Evaluated=41 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
-[2026-12-18 17:30:45 UTC] [CYCLE #6508 SUMMARY] Scanned=794 | PassedFilter=50 | Evaluated=38 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
+  <pre class="log-box">ges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-18 17:39:53 UTC] [CYCLE #6509 SUMMARY] Scanned=792 | PassedFilter=50 | Evaluated=38 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-18 17:48:56 UTC] [CYCLE #6510 SUMMARY] Scanned=788 | PassedFilter=50 | Evaluated=36 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-18 17:50:07 UTC] [CYCLE #6511 SUMMARY] Scanned=795 | PassedFilter=50 | Evaluated=36 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
@@ -618,6 +627,16 @@
 [2026-12-19 04:30:41 UTC] [CYCLE #6582 SUMMARY] Scanned=796 | PassedFilter=50 | Evaluated=36 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-19 04:39:53 UTC] [CYCLE #6583 SUMMARY] Scanned=775 | PassedFilter=50 | Evaluated=34 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
 [2026-12-19 04:48:56 UTC] [CYCLE #6584 SUMMARY] Scanned=794 | PassedFilter=50 | Evaluated=36 | Edges(&gt;=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.29 | Equity=$24.29 (DD=38.18%)
+[2026-12-19 05:00:46 UTC] [OPEN TRADE #248] Spread: RB Leipzig (-3.5)
+  Категория: Sports | Сторона: NO | Источник: https://www.bundesliga.com/en/bundesliga
+  Оценка бота: 97.5% vs Рынок (Ask VWAP): 92.0% (Перекос/Edge: +5.5 п.п.)
+  Стакан CLOB: BestBid=0.910, BestAsk=0.920, Проскальзывание входа/выхода=1.00% (&lt;= 3.0%)
+  Келли: Полный=68.7%, Четверть(0.25x)=27.5% -&gt; Применён=4.1% банка
+  Размер сделки: $1.00 USDC (1.09 shares @ $0.9200)
+  Условие выхода: Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP &gt;= 0.985), or Stop-Loss &lt;= 0.552 if P_est &lt;= 70%
+  Причина: Heavy handicap spread (-3.5+) is historically improbable
+
+[2026-12-19 05:00:46 UTC] [CYCLE #6585 SUMMARY] Scanned=795 | PassedFilter=50 | Evaluated=36 | Edges(&gt;=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$23.29 | Equity=$24.28 (DD=38.21%)
 </pre>
 </body>
 </html>
