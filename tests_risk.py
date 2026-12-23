@@ -2076,10 +2076,12 @@ class TestRiskManagementV2(unittest.TestCase):
         from unittest.mock import patch
         from oracles import SportsOddsOracle
 
+        from datetime import datetime, timedelta, timezone
         oracle = SportsOddsOracle()
+        future_iso = (datetime.now(timezone.utc) + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%MZ")
         nba_event = {
             "id": "evt_nba_1",
-            "date": "2026-11-29T20:30Z",
+            "date": future_iso,
             "competitions": [{
                 "status": {"type": {"state": "pre"}},
                 "odds": [{
@@ -2703,6 +2705,95 @@ class TestRiskManagementV2(unittest.TestCase):
             self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("sp1"))
             self.assertLess(ordered_ids.index("ml1"), ordered_ids.index("sc0"))
             self.assertLess(ordered_ids.index("sp35"), ordered_ids.index("esp1"))
+
+    def test_sports_odds_oracle_fresh_espn_fetch_filters_started_games(self) -> None:
+        """Verify fresh ESPN fetch rejects events whose start time passed even if status.state == 'pre'."""
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        from oracles import SportsOddsOracle
+
+        past_iso = (datetime.now(timezone.utc) - timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%MZ")
+        future_iso = (datetime.now(timezone.utc) + timedelta(hours=4)).strftime("%Y-%m-%dT%H:%MZ")
+
+        def _make_ev(ev_id: str, dt_iso: str, home: str) -> dict:
+            return {
+                "id": ev_id,
+                "date": dt_iso,
+                "competitions": [{
+                    "status": {"type": {"state": "pre"}},
+                    "odds": [{
+                        "provider": {"displayName": "DraftKings"},
+                        "moneyline": {
+                            "home": {"close": {"odds": "-180"}},
+                            "away": {"close": {"odds": "+400"}},
+                            "draw": {"close": {"odds": "+300"}},
+                        },
+                        "homeTeamOdds": {"team": {"displayName": home}},
+                        "awayTeamOdds": {"team": {"displayName": "SBV Excelsior"}},
+                    }],
+                }],
+            }
+
+        started_ev = _make_ev("started_1", past_iso, "ADO Den Haag")
+        upcoming_ev = _make_ev("future_1", future_iso, "FC Volendam")
+        oracle = SportsOddsOracle()
+
+        def fake_fetch(url, timeout=6.0, as_json=True):
+            if "/soccer/ned.2/scoreboard" in url:
+                return {"events": [started_ev, upcoming_ev]}
+            return {"events": []}
+
+        with patch("oracles.fetch_standard_url", side_effect=fake_fetch):
+            games = oracle._fetch_espn_games()
+
+        self.assertEqual(len(games), 1)
+        self.assertEqual(games[0]["home_aliases"], ["FC Volendam"])
+
+    def test_auto_governor_geocodes_lowest_temperature_cities(self) -> None:
+        """Verify AutoGovernor weather scanner handles 'lowest temperature in <city> be' questions."""
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from auto_governor import AutoGovernor
+        from database import SimDatabase
+        from polymarket_api import MarketInfo
+
+        mkt = MarketInfo(
+            id="w_low_1",
+            question="Will the lowest temperature in Oslo be -5°C on December 24?",
+            slug="oslo-low",
+            description="",
+            resolution_source="Open-Meteo",
+            has_official_source=True,
+            end_date_iso="2026-12-24T23:59:00Z",
+            hours_to_close=24.0,
+            liquidity_usd=2000.0,
+            volume_24h_usd=5000.0,
+            outcomes=["Yes", "No"],
+            gamma_prices=[0.50, 0.50],
+            clob_token_ids=["1", "2"],
+            order_min_size=1.0,
+            tick_size=0.01,
+            category="Weather",
+        )
+        fake_geo = {
+            "results": [{
+                "latitude": 59.9127,
+                "longitude": 10.7461,
+                "timezone": "Europe/Oslo",
+                "country_code": "NO",
+            }]
+        }
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            tmp_path = Path(tmpdir)
+            db = SimDatabase(db_path=tmp_path / "gov_test.db")
+            custom_json = tmp_path / "custom_stations.json"
+            gov = AutoGovernor(db=db, report_path=tmp_path / "GOV.md")
+            with patch("auto_governor.CUSTOM_STATIONS_PATH", custom_json), \
+                 patch("auto_governor.fetch_standard_url", return_value=fake_geo):
+                added = gov.scan_and_fix_unmapped_weather_cities([mkt])
+            self.assertEqual(added, ["oslo"])
+            self.assertTrue(custom_json.exists())
 
 
 if __name__ == "__main__":

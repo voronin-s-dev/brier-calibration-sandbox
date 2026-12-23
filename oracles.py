@@ -1197,6 +1197,8 @@ class SportsOddsOracle:
                         except Exception:
                             continue
                         if parsed is not None:
+                            if not self._is_pregame_iso(str(parsed.get("date_iso") or ""), now_utc):
+                                continue
                             dedup_key = (
                                 league,
                                 str(ev.get("id") or f"{parsed['date_iso']}:{parsed['home_aliases'][0]}"),

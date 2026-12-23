@@ -197,9 +197,9 @@ class AutoGovernor:
 
         for m in markets:
             q_low = m.question.lower()
-            if "highest temperature in" not in q_low:
+            if "highest temperature in" not in q_low and "lowest temperature in" not in q_low:
                 continue
-            city_m = re.search(r"highest\s+temperature\s+in\s+([a-z\s\(\)\-]+?)\s+be\b", q_low)
+            city_m = re.search(r"(?:highest|lowest)\s+temperature\s+in\s+([a-z\s\(\)\-]+?)\s+be\b", q_low)
             if not city_m:
                 continue
             raw_city = city_m.group(1).strip()
