@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-26 21:01:19 UTC`
+**Обновлено:** `2026-12-26 21:10:22 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,7 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Israel x Iran ceasefire continues through December | Geopolitics | YES | `97.7%` | `93.6%` | `+4.1 п.п.` | `0.10%` | REJECTED: Contract price $0.936 outside sweet spot [$0.70, $0.92] |
 | Israel x Iran ceasefire continues through December | Geopolitics | YES | `97.5%` | `93.3%` | `+4.2 п.п.` | `1.70%` | REJECTED: Contract price $0.933 outside sweet spot [$0.70, $0.92] |
 | Bucks vs. Spurs | Sports | NO | `87.0%` | `76.0%` | `+11.0 п.п.` | `1.00%` | EXECUTED BUY #249 ($1.92 @ 0.7600) |
 | Spread: RB Leipzig (-3.5) | Sports | NO | `97.5%` | `92.0%` | `+5.5 п.п.` | `1.00%` | EXECUTED BUY #248 ($1.00 @ 0.9200) |
@@ -51,4 +52,3 @@
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `3.00%` | REJECTED: Net EV edge +1.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 3.00%) |
 | Wizards vs. Celtics | Sports | NO | `75.4%` | `72.0%` | `+3.4 п.п.` | `1.00%` | EXECUTED BUY #247 ($1.16 @ 0.7200) |
 | Will FC Bayern München vs. SK Slavia Praha end in  | Sports | NO | `96.5%` | `90.0%` | `+6.5 п.п.` | `1.00%` | EXECUTED BUY #246 ($1.00 @ 0.9000) |
-| Will Athletic Club win on 2026-10-10? | Sports | NO | `79.3%` | `61.0%` | `+18.3 п.п.` | `1.00%` | REJECTED: Contract price $0.610 outside sweet spot [$0.70, $0.92] |
