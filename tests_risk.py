@@ -2795,6 +2795,69 @@ class TestRiskManagementV2(unittest.TestCase):
             self.assertEqual(added, ["oslo"])
             self.assertTrue(custom_json.exists())
 
+    def test_sports_odds_oracle_blocks_brugge_collision_and_esports_boundaries(self) -> None:
+        """Verify Club Brugge vs Cercle Brugge never cross-match and esports keywords respect word boundaries."""
+        from oracles import SportsOddsOracle, is_esports_market
+        from polymarket_api import MarketInfo
+
+        self.assertFalse(SportsOddsOracle._team_matches("Cercle Brugge", ["Club Brugge"]))
+        self.assertFalse(SportsOddsOracle._team_matches("Club Brugge", ["Cercle Brugge KSV"]))
+        self.assertTrue(SportsOddsOracle._team_matches("Club Brugge", ["Club Brugge"]))
+        self.assertTrue(SportsOddsOracle._team_matches("Cercle Brugge", ["Cercle Brugge KSV"]))
+
+        non_esports = MarketInfo(
+            id="sp_lol_1", question="Will Lolland win on 2026-12-27?", slug="lolland",
+            description="", resolution_source="Official", has_official_source=True,
+            end_date_iso="2026-12-27T15:00:00Z", hours_to_close=12.0,
+            liquidity_usd=10000.0, volume_24h_usd=5000.0, outcomes=["Yes", "No"],
+            gamma_prices=[0.50, 0.50], clob_token_ids=["1", "2"],
+            order_min_size=1.0, tick_size=0.01, category="Sports",
+        )
+        self.assertFalse(is_esports_market(non_esports))
+
+    def test_net_edge_exact_boundary_no_float_underflow_rejection(self) -> None:
+        """Verify exact boundary 0.975 - 0.930 - 0.030 == 0.015 does not fail Net EV due to IEEE-754 float drift."""
+        import tempfile
+        from unittest.mock import patch
+        from polymarket_api import MarketInfo, OrderBookSimulation
+        from oracles import EvaluationResult
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
+            db = SimDatabase(db_path=Path(tmp_dir) / "test_ne_exact.db", initial_capital=50.0)
+            trader = GrokCharterPaperTrader(db=db, trades_txt_path=Path(tmp_dir) / "trades.txt")
+
+            mkt = MarketInfo(
+                id="mkt_ne_exact", question="Spread: FC Test (-4.5)", slug="fc-test-spread",
+                description="", resolution_source="Official", has_official_source=True,
+                end_date_iso="2026-12-27T17:00:00Z", hours_to_close=10.0,
+                liquidity_usd=20000.0, volume_24h_usd=50000.0, outcomes=["Yes", "No"],
+                gamma_prices=[0.07, 0.93], clob_token_ids=["t_yes", "t_no"],
+                order_min_size=1.0, tick_size=0.01, category="Sports", closed=False,
+            )
+            ev = EvaluationResult(
+                market_id="mkt_ne_exact", question=mkt.question, category="Sports",
+                oracle_used="SportsHeavyHandicapOracle", official_source="Official",
+                p_yes=0.025, p_no=0.975, confidence=0.92, rationale="Heavy spread"
+            )
+            ob_sim = OrderBookSimulation(
+                token_id="t_no", side_label="NO", best_bid=0.90, best_ask=0.93,
+                midpoint=0.915, spread_pct=0.03, bet_usdc=2.0, shares_filled=2.15,
+                vwap_buy_price=0.93, vwap_sell_price=0.90, entry_slippage_pct=0.015,
+                exit_slippage_pct=0.015, roundtrip_slippage_pct=0.03,
+                sufficient_depth=True, passes_slippage_limit=True,
+            )
+
+            with patch("trader.fetch_active_markets", return_value=[mkt]), \
+                 patch.object(trader, "_evaluate_market_probability", return_value=(ev, None)), \
+                 patch("trader.simulate_clob_buy_and_exit_check", return_value=ob_sim), \
+                 patch.object(trader, "monitor_and_manage_open_positions", return_value=0), \
+                 patch.object(trader, "monitor_and_manage_shadow_positions", return_value=0):
+                trader.run_cycle(max_markets_to_scan=10)
+
+            cands = db.get_recent_candidates(limit=5)
+            self.assertEqual(len(cands), 1)
+            self.assertNotIn("REJECTED: Net EV edge", cands[0]["decision"])
+
 
 if __name__ == "__main__":
     unittest.main()

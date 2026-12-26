@@ -810,7 +810,7 @@ class GrokCharterPaperTrader:
             except Exception as e:
                 continue
 
-            real_edge = p_est - ob_sim.vwap_buy_price
+            real_edge = round(p_est - ob_sim.vwap_buy_price, 6)
             if real_edge < self.MIN_EDGE_PP:
                 continue
             if not (ob_sim.sufficient_depth and ob_sim.passes_slippage_limit):
@@ -1002,8 +1002,8 @@ class GrokCharterPaperTrader:
                 continue
 
             # Real actionable edge is against the actual CLOB Ask VWAP price (not mid or stale Gamma price!)
-            real_edge = p_est - ob_sim.vwap_buy_price
-            net_edge = real_edge - ob_sim.roundtrip_slippage_pct
+            real_edge = round(p_est - ob_sim.vwap_buy_price, 6)
+            net_edge = round(real_edge - ob_sim.roundtrip_slippage_pct, 6)
             min_net_req = 0.020 if eval_res.oracle_used == "SportsBookmakerOddsOracle" else self.MIN_NET_EDGE_PP
 
             if real_edge >= self.MIN_EDGE_PP and net_edge >= min_net_req:
@@ -1082,12 +1082,12 @@ class GrokCharterPaperTrader:
                         bet_usdc=final_bet_usdc,
                         max_slippage_pct=max_slippage,
                     )
-                    final_gross_edge = p_est - final_sim.vwap_buy_price
-                    final_net_edge = final_gross_edge - final_sim.roundtrip_slippage_pct
+                    final_gross_edge = round(p_est - final_sim.vwap_buy_price, 6)
+                    final_net_edge = round(final_gross_edge - final_sim.roundtrip_slippage_pct, 6)
                     if (
                         not final_sim.passes_slippage_limit
                         or final_gross_edge < self.MIN_EDGE_PP
-                        or final_net_edge < self.MIN_NET_EDGE_PP
+                        or final_net_edge < min_net_req
                     ):
                         decision = (
                             f"REJECTED on final sizing: net_edge={final_net_edge*100:+.1f}pp, "

@@ -565,13 +565,13 @@ def is_esports_market(market: MarketInfo) -> bool:
     """
     q = (market.question or "").lower()
     src = (market.resolution_source or "").lower()
-    esports_keywords = [
+    esports_keywords = (
         "counter-strike", "cs2", "cs:go", "csgo", "dota", "dota 2",
         "league of legends", "lol", "valorant", "overwatch", "starcraft",
         "rainbow six", "r6 siege", "blast rivals", "esl pro", "hltv",
         "liquipedia", "vlr.gg", "pgl major", "pgl",
-    ]
-    return any(k in q or k in src for k in esports_keywords)
+    )
+    return any(re.search(rf"\b{re.escape(k)}\b", q) or re.search(rf"\b{re.escape(k)}\b", src) for k in esports_keywords)
 
 
 class NewsAndOrderbookOracle:
@@ -1034,7 +1034,7 @@ class SportsOddsOracle:
         "independiente", "america", "republic", "state", "tech", "saudi",
         "al", "el", "la", "las", "los", "le", "de", "del", "di", "da", "do", "du",
         "san", "santa", "saint", "st", "new", "north", "south", "west", "east",
-        "milan", "madrid", "manchester", "bristol", "sheffield", "munich",
+        "milan", "madrid", "manchester", "bristol", "sheffield", "munich", "brugge",
         "paris", "london", "miami", "chicago", "boston", "houston", "dallas",
         "detroit", "atlanta", "seattle", "denver", "phoenix", "philadelphia",
         "toronto", "melbourne", "sydney",
@@ -1057,7 +1057,7 @@ class SportsOddsOracle:
     _DISALLOWED_SUBSET_EXTRA_TOKENS: frozenset = frozenset({
         "jets", "city", "united", "rovers", "athletic", "wanderers", "rangers",
         "town", "albion", "state", "tech", "miami", "wednesday", "women",
-        "u21", "u19", "ii", "b",
+        "cercle", "u21", "u19", "ii", "b",
     })
 
     @classmethod
