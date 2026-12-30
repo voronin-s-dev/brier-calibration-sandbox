@@ -1,5 +1,5 @@
 # 📊 Отчёт симулятора Polymarket (Устав Grok Bot — Демо-счёт)
-**Обновлено:** `2026-12-30 23:01:10 UTC`
+**Обновлено:** `2026-12-30 23:10:13 UTC`
 
 ## 💰 Состояние виртуального портфеля
 | Показатель | Значение | Правило устава |
@@ -34,6 +34,7 @@
 ## 🔍 Последние проверенные кандидаты и фильтр стакана CLOB
 | Рынок | Кат. | Сторона | Оценка бота | Цена Ask | Перекос (Edge) | Проскальзывание CLOB | Решение |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Israel x Iran ceasefire continues through December | Geopolitics | YES | `98.0%` | `94.0%` | `+4.0 п.п.` | `1.90%` | REJECTED: Contract price $0.940 outside sweet spot [$0.70, $0.92] |
 | Rockets vs. Warriors | Sports | YES | `73.0%` | `63.0%` | `+10.0 п.п.` | `1.00%` | REJECTED: Contract price $0.630 outside sweet spot [$0.70, $0.92] |
 | Rockets vs. Warriors | Sports | YES | `73.0%` | `62.0%` | `+11.0 п.п.` | `1.00%` | REJECTED: Contract price $0.620 outside sweet spot [$0.70, $0.92] |
 | Rockets vs. Warriors | Sports | YES | `73.0%` | `62.0%` | `+11.0 п.п.` | `1.00%` | REJECTED: Contract price $0.620 outside sweet spot [$0.70, $0.92] |
@@ -51,4 +52,3 @@
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `8.00%` | REJECTED: Net EV edge -3.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 8.00%) |
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `3.00%` | REJECTED: Net EV edge +1.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 3.00%) |
 | Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `3.00%` | REJECTED: Net EV edge +1.5 pp < 1.5 pp (Gross +4.5 pp - Slippage 3.00%) |
-| Spread: FC Bayern München (-4.5) | Sports | NO | `97.5%` | `93.0%` | `+4.5 п.п.` | `2.00%` | REJECTED: Contract price $0.930 outside sweet spot [$0.70, $0.92] |
