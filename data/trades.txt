@@ -14059,3 +14059,13 @@ Max Open Positions: 5 | Kill-Switch: 40% Drawdown from Peak
 [2026-12-30 16:48:56 UTC] [CYCLE #8378 SUMMARY] Scanned=786 | PassedFilter=50 | Evaluated=30 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.58 | Equity=$24.58 (DD=37.45%)
 [2026-12-30 17:01:10 UTC] [CYCLE #8379 SUMMARY] Scanned=795 | PassedFilter=50 | Evaluated=29 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.58 | Equity=$24.58 (DD=37.45%)
 [2026-12-30 17:10:17 UTC] [CYCLE #8380 SUMMARY] Scanned=791 | PassedFilter=50 | Evaluated=29 | Edges(>=8pp)=0 | Opened=0 (Shadow=0) | Closed=0 | Cash=$24.58 | Equity=$24.58 (DD=37.45%)
+[2026-12-30 17:19:20 UTC] [OPEN TRADE #250] Spread: Manchester United FC (-3.5)
+  Категория: Sports | Сторона: NO | Источник: https://www.premierleague.com/
+  Оценка бота: 97.5% vs Рынок (Ask VWAP): 92.0% (Перекос/Edge: +5.5 п.п.)
+  Стакан CLOB: BestBid=0.910, BestAsk=0.920, Проскальзывание входа/выхода=1.00% (<= 3.0%)
+  Келли: Полный=68.7%, Четверть(0.25x)=27.5% -> Применён=4.1% банка
+  Размер сделки: $1.00 USDC (1.09 shares @ $0.9200)
+  Условие выхода: Hold to binary resolution ($1.00 payout), or early Take Profit (+12% net gain or Bid VWAP >= 0.985), or Stop-Loss <= 0.552 if P_est <= 70%
+  Причина: Heavy handicap spread (-3.5+) is historically improbable
+
+[2026-12-30 17:19:20 UTC] [CYCLE #8381 SUMMARY] Scanned=795 | PassedFilter=50 | Evaluated=30 | Edges(>=8pp)=1 | Opened=1 (Shadow=0) | Closed=0 | Cash=$23.58 | Equity=$24.57 (DD=37.47%)
